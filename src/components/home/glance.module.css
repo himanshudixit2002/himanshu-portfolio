@@ -149,8 +149,38 @@
   min-width: 0;
 }
 
-.ossArrow {
+/* A play button: the line opens the full-screen viewer. */
+.ossOpen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
   margin-left: auto;
+  padding-left: 2px;
+  border-radius: 999px;
+  background: #a371f7;
+  color: #fff;
+  transition: scale var(--dur-base) var(--ease-spring, var(--ease-out));
+}
+
+.oss:hover .ossOpen {
+  scale: 1.12;
+}
+
+@keyframes open-pulse {
+  0%,
+  80%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(163 113 247 / 0.55);
+  }
+  90% {
+    box-shadow: 0 0 0 7px rgb(163 113 247 / 0);
+  }
+}
+
+:global(html[data-motion="full"]) .ossOpen {
+  animation: open-pulse 3.5s var(--ease-out) infinite 1.5s;
 }
 
 .ossRepos {
@@ -167,7 +197,7 @@
     flex: 0 1 auto;
   }
 
-  .ossArrow {
+  .ossOpen {
     order: 2;
   }
 
