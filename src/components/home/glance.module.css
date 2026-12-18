@@ -107,3 +107,118 @@
     display: none;
   }
 }
+
+/* ── The open-source line in the hero ─────────────────────────────────────
+ * One link to #open-source: who, how many merged, then a chip per project
+ * with its GitHub stars. Phones put the chips on their own row; from 640px
+ * they sit beside the text after a hairline. */
+
+.oss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.6rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.55rem 0.75rem 0.6rem 0.55rem;
+  border-radius: 1.25rem;
+  background: rgb(163 113 247 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(163 113 247 / 0.3);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    scale var(--dur-micro) var(--ease-out);
+}
+
+.oss:hover {
+  background: rgb(163 113 247 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(163 113 247 / 0.5);
+}
+
+.oss:active {
+  scale: 0.98;
+}
+
+.ossHead {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ossArrow {
+  margin-left: auto;
+}
+
+.ossRepos {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(163 113 247 / 0.2);
+}
+
+@media (min-width: 40rem) {
+  .ossHead {
+    flex: 0 1 auto;
+  }
+
+  .ossArrow {
+    order: 2;
+  }
+
+  .ossRepos {
+    flex: 0 1 auto;
+    padding: 0 0 0 1rem;
+    border-top: 0;
+    border-left: 1px solid rgb(163 113 247 / 0.25);
+  }
+}
+
+.ossRepo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent);
+  font-size: 0.8125rem;
+}
+
+.ossDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.ossStar {
+  color: #e3b341;
+}
+
+/* Now and then each star catches the light, one after the other. */
+@keyframes star-glint {
+  0%,
+  86%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+    filter: none;
+  }
+  92% {
+    scale: 1.3;
+    rotate: 24deg;
+    filter: drop-shadow(0 0 4px rgb(227 179 65 / 0.8));
+  }
+}
+
+:global(html[data-motion="full"]) .ossStar {
+  animation: star-glint 5s var(--ease-out) infinite;
+  animation-delay: calc(1.2s + var(--k) * 0.6s);
+}

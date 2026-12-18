@@ -34,7 +34,9 @@ const STATUS = {
  * show at first and "Show more" opens three at a time, so twenty pull
  * requests stay one tidy section rather than an endless scroll. On phones
  * each card is a single column; from 1024px the before-and-after sits
- * beside the words, on alternate sides. Everything comes from
+ * beside the words, on alternate sides. Cards rise in as they scroll into
+ * view and the "after" lines type in one by one (CSS scroll timelines; at
+ * rest without them or with reduced motion). Everything comes from
  * content/open-source.ts, so a new pull request is one entry there.
  */
 export function OpenSource() {
@@ -42,11 +44,11 @@ export function OpenSource() {
   const projects = contributedProjects();
   const list = orderedContributions();
 
-  const figures = [
+  const figures: { value: string; label: string; star?: boolean }[] = [
     { value: String(stats.merged), label: stats.merged === 1 ? "Pull request merged" : "Pull requests merged" },
     { value: String(stats.open), label: "In review now" },
     { value: String(stats.projects), label: stats.projects === 1 ? "Project" : "Projects" },
-    { value: stats.stars, label: "GitHub stars on them" },
+    { value: stats.stars, label: "GitHub stars on those projects", star: true },
   ];
 
   return (
@@ -78,7 +80,10 @@ export function OpenSource() {
             {figures.map((f) => (
               <div key={f.label} className={s.figure}>
                 <dt className="text-xs leading-snug text-dim-inverse">{f.label}</dt>
-                <dd className="order-first text-display text-[clamp(1.875rem,4vw,2.75rem)] tabular-nums">{f.value}</dd>
+                <dd className="order-first inline-flex items-center gap-2 text-display text-[clamp(1.875rem,4vw,2.75rem)] tabular-nums">
+                  {f.star && <Star className={`size-[0.7em] flex-none ${s.goldStar}`} />}
+                  {f.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -93,9 +98,12 @@ export function OpenSource() {
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-fg-inverse">{p.name}</span>
-                  <span className="block font-mono text-xs text-dim-inverse">
-                    {p.language} · <Star className="inline size-3 align-[-1px]" /> {p.stars}
-                  </span>
+                  <span className="block font-mono text-xs text-dim-inverse">{p.language}</span>
+                </span>
+                <span className={s.stars}>
+                  <Star className={`size-3.5 ${s.goldStar}`} />
+                  {p.stars}
+                  <span className="sr-only"> stars on GitHub</span>
                 </span>
                 <ArrowUpRight className={`size-4 flex-none text-dim-inverse ${s.nudge}`} />
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -139,7 +147,7 @@ function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number 
   return (
     <article
       aria-labelledby={id}
-      className={s.card}
+      className={`sd-rise ${s.card}`}
       data-status={c.status}
       data-panel={c.showcase ? "" : undefined}
       style={vars({ "--accent": project.accent })}
@@ -153,7 +161,15 @@ function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number 
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-fg-inverse">{project.name}</span>
-            <span className="block truncate font-mono text-xs text-dim-inverse">{project.repo}</span>
+            <span className="flex items-center gap-1.5 font-mono text-xs text-dim-inverse">
+              <span className="truncate">{project.repo}</span>
+              <span aria-hidden="true">·</span>
+              <Star className={`size-3 flex-none ${s.goldStar}`} />
+              <span className="flex-none">
+                {project.stars}
+                <span className="sr-only"> stars</span>
+              </span>
+            </span>
           </span>
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -251,7 +267,7 @@ function Terminal({ side, lines }: { side: "before" | "after"; lines: ShowcaseLi
       </p>
       <code className={s.code}>
         {lines.map((l, k) => (
-          <span key={k} className={s.line} data-kind={l.kind}>
+          <span key={k} className={s.line} data-kind={l.kind} style={vars({ "--l": k })}>
             {l.kind === "ok" && <span className="sr-only">Works: </span>}
             {l.kind === "err" && <span className="sr-only">Fails: </span>}
             {l.text}
