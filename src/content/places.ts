@@ -28,6 +28,7 @@ export const places: Place[] = [
     [
       ["home", "Home", "The start", "/"],
       ["hello", "At a glance", "Who Himanshu is, on one screen", "/#hello"],
+      ["open-source", "Open source", "Pull requests to Quarkus and other projects", "/#open-source"],
       ["experience", "Experience", "The Cleartrip role", "/#experience"],
       ["projects", "Projects", "The main project, three flagships, then everything else", "/#work"],
       ["skills", "Skills", "The tools, and the work that shows them", "/#skills"],

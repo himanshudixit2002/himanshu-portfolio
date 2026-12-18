@@ -40,7 +40,7 @@ src/components/work/     project cards and the /work filter
 src/components/layout/   header, footer, monogram
 src/components/motion/   motion preference provider + switch, reveal observer, page transition, inline script helper
 src/components/ui/       link buttons, icons, print button
-src/content/             typed public content: profile, experience, projects/, Surface/System
+src/content/             typed public content: profile, experience, open-source, projects/, Surface/System
 src/content/compliancewatch/  ComplianceWatch's own recorded data: seed rules, clauses, messages, services
 src/content/editorial/   build-time only: sources for every claim, and open questions
 src/lib/sim/             pure, deterministic simulation engines (ComplianceWatch's rules, dates, quote check, masking and delivery; KVStore, cluster, café, Base62, SSRF, hex map, graph, isolation forest, sync queue, Two Sum)
@@ -54,6 +54,10 @@ tests/unit/              Vitest: content rules, explorer state, every simulation
 Public copy lives in `src/content/*.ts`, not in components. When you change a claim, update its entry in `src/content/editorial/sources.ts` — that file records where each fact came from and how it was checked, and it is never imported by anything that ships (a test enforces this).
 
 `npm test` validates the content: unique slugs, descriptive alt text, well-formed links, that illustrations say they are illustrations, and that no project links to a case study before `caseStudyReady` is true.
+
+### Open-source contributions
+
+The homepage's Open source section, the hero's open-source line, and the résumé all read `src/content/open-source.ts`. To add a pull request, add an entry at the top of `contributions` (and its project to `ossProjects` the first time). When one is merged, set `status: "merged"` and its `merged` date. The counts, the order (merged first, then newest) and every GitHub link are worked out from those fields, and `tests/unit/open-source.test.ts` checks them.
 
 ### Illustrations vs screenshots
 

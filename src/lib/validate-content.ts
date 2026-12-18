@@ -1,4 +1,4 @@
-import type { Capability, Project, QuestionStep, SystemLayer } from "@/content/types";
+import type { Capability, Contribution, OssProject, Project, QuestionStep, SystemLayer } from "@/content/types";
 
 const HREF = /^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+\.[^\s@]+|\/[^\s]*|#[\w-]+)$/;
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -86,4 +86,38 @@ export function validateCapabilities(capabilities: readonly Capability[], projec
 
 export function isValidHref(href: string): boolean {
   return HREF.test(href);
+}
+
+const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+/** Open-source contributions: every pull request points at a known project and reads well in one line. */
+export function validateContributions(projects: readonly OssProject[], contributions: readonly Contribution[]): string[] {
+  const problems: string[] = [];
+  const ids = new Set<string>();
+  for (const p of projects) {
+    const at = `open-source project "${p.id}"`;
+    if (ids.has(p.id)) problems.push(`${at}: duplicate id`);
+    ids.add(p.id);
+    if (!/^[\w.-]+\/[\w.-]+$/.test(p.repo)) problems.push(`${at}: repo must be owner/name`);
+    if (!HEX.test(p.accent)) problems.push(`${at}: accent must be a #rrggbb colour`);
+    if (!/^\d+(\.\d)?k?$/.test(p.stars)) problems.push(`${at}: stars must look like 16k or 2.9k`);
+  }
+
+  const seen = new Set<string>();
+  for (const c of contributions) {
+    const at = `contribution "${c.project}#${c.number}"`;
+    if (!ids.has(c.project)) problems.push(`${at}: unknown project`);
+    if (seen.has(`${c.project}#${c.number}`)) problems.push(`${at}: listed twice`);
+    seen.add(`${c.project}#${c.number}`);
+    if (!Number.isInteger(c.number) || c.number <= 0) problems.push(`${at}: number must be a positive integer`);
+    if (!c.title.trim()) problems.push(`${at}: title is empty`);
+    if (!c.summary.trim() || c.summary.length > 160) problems.push(`${at}: summary must be one line of at most 160 characters`);
+    if (c.tags.length === 0) problems.push(`${at}: needs at least one tag`);
+    if (!DATE.test(c.opened)) problems.push(`${at}: opened must be YYYY-MM-DD`);
+    if (c.status === "merged") {
+      if (!c.merged || !DATE.test(c.merged)) problems.push(`${at}: a merged pull request needs its merge date`);
+      else if (c.merged < c.opened) problems.push(`${at}: merged before it was opened`);
+    } else if (c.merged) problems.push(`${at}: only a merged pull request has a merge date`);
+  }
+  return problems;
 }
