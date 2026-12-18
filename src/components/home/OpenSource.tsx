@@ -52,7 +52,7 @@ export function OpenSource() {
       <div aria-hidden="true" className={s.glow} />
       <div className="container-page">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-16">
-          <div className="lg:sticky lg:top-[calc(var(--chrome-h)+2rem)] lg:self-start">
+          <div className="lg:self-start">
             <p data-reveal className="inline-flex items-center gap-2 text-eyebrow text-[#c4a5ff]">
               <GitMerge className="size-4" />
               Open source

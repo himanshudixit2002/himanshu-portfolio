@@ -27,7 +27,6 @@ export const profile: Profile = {
  */
 export const navigation: NavItem[] = [
   { label: "Work", href: "/work", status: "live" },
-  { label: "Open source", href: "/#open-source", status: "live" },
   { label: "Lab", href: "/lab", status: "live" },
   { label: "About", href: "/about", status: "live" },
   { label: "Contact", href: "/#contact", status: "live" },
