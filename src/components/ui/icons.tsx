@@ -105,3 +105,27 @@ export const Sparkle = (p: IconProps) => (
     <path d="M12 3.5c.5 4.3 2.2 6 6.5 6.5-4.3.5-6 2.2-6.5 6.5-.5-4.3-2.2-6-6.5-6.5 4.3-.5 6-2.2 6.5-6.5Z" />
   </Icon>
 );
+
+export const GitMerge = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="6" cy="5" r="2.25" />
+    <circle cx="6" cy="19" r="2.25" />
+    <circle cx="18" cy="12" r="2.25" />
+    <path d="M6 7.25v9.5M6 8c0 3 3 4 9.75 4" />
+  </Icon>
+);
+
+export const GitPullRequest = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="6" cy="5" r="2.25" />
+    <circle cx="6" cy="19" r="2.25" />
+    <circle cx="18" cy="19" r="2.25" />
+    <path d="M6 7.25v9.5M18 16.75V9a3 3 0 0 0-3-3h-4M13 3.5 10.5 6 13 8.5" />
+  </Icon>
+);
+
+export const Star = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m12 3.5 2.6 5.3 5.9.86-4.25 4.14 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.66l5.9-.86Z" />
+  </Icon>
+);

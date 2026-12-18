@@ -149,3 +149,38 @@ export type Capability = {
   /** The Cleartrip role demonstrates it too. */
   experience: boolean;
 };
+
+/** An open-source project Himanshu has contributed to. */
+export type OssProject = {
+  /** Short id that contributions point at, e.g. "quarkus". */
+  id: string;
+  name: string;
+  /** owner/name on GitHub. */
+  repo: string;
+  description: string;
+  language: string;
+  /** Rounded star count as shown on GitHub, e.g. "16k". */
+  stars: string;
+  /** Hex colour from the project's own brand. */
+  accent: string;
+};
+
+export type ContributionStatus = "merged" | "open" | "closed";
+
+/** One pull request to someone else's project. Newest additions go at the top of the list. */
+export type Contribution = {
+  project: string;
+  number: number;
+  title: string;
+  /** One line on what it changed for the project's users. */
+  summary: string;
+  status: ContributionStatus;
+  /** YYYY-MM-DD. */
+  opened: string;
+  /** YYYY-MM-DD, for merged pull requests. */
+  merged?: string;
+  /** The issue it fixes, if any. */
+  fixes?: number;
+  /** A few words on what it touched: language, area, tests, docs. */
+  tags: string[];
+};

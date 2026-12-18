@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { achievements, certifications, cleartrip, education } from "@/content/experience";
+import { orderedContributions, projectOf, pullHref } from "@/content/open-source";
 import { profile } from "@/content/profile";
 import { getProject } from "@/content/projects";
 import { SKILL_GROUPS } from "@/content/skills";
-import { formatPeriod } from "@/lib/format";
+import { formatDay, formatPeriod } from "@/lib/format";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: "Himanshu Dixit's résumé — software engineer in Bengaluru: Cleartrip, selected projects, education and certifications.",
+  description: "Himanshu Dixit's résumé — software engineer in Bengaluru: Cleartrip, selected projects, open-source contributions, education and certifications.",
   alternates: { canonical: "/resume" },
 };
 
@@ -129,6 +130,24 @@ export default function ResumePage() {
           <p className="mt-4 text-sm text-muted">
             More, with interactive walkthroughs: fraud-ring streaming pipeline, anomaly-scoring API gateway, offline-first field-sales app, macOS system HUD, URL shortener, computer-vision skincare app — see /work.
           </p>
+        </Section>
+
+        <Section title="Open source">
+          <ul className="grid gap-1.5 text-[0.9375rem]">
+            {orderedContributions().map((c) => (
+              <li key={`${c.project}-${c.number}`} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="min-w-0">
+                  <span className="font-semibold">{projectOf(c).name}</span> —{" "}
+                  <a href={pullHref(c)} className="link-draw text-accent">
+                    {c.title} (#{c.number})
+                  </a>
+                </span>
+                <span className="text-sm text-muted">
+                  {c.status === "merged" && c.merged ? `Merged ${formatDay(c.merged)}` : c.status === "open" ? "In review" : "Closed"}
+                </span>
+              </li>
+            ))}
+          </ul>
         </Section>
 
         <Section title="Skills">

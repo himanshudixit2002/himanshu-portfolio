@@ -3,11 +3,12 @@ import Link from "next/link";
 import { achievements, certifications, cleartrip, education } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { complianceWatch as main } from "@/content/projects";
+import { contributedProjects, openSourceStats } from "@/content/open-source";
 import { formatPeriod } from "@/lib/format";
 import { Hint } from "@/components/explore/Hint";
 import { Portrait } from "@/components/identity/Portrait";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ArrowDown, ArrowRight } from "@/components/ui/icons";
+import { ArrowDown, ArrowRight, GitMerge } from "@/components/ui/icons";
 import { HeroSpotlight } from "./HeroSpotlight";
 import s from "./glance.module.css";
 
@@ -91,7 +92,8 @@ export function AtAGlance() {
             <p className="hero-rise text-lede mt-2 max-w-xl text-muted-inverse" style={rise(4)}>
               {profile.intro}
             </p>
-            <div className="hero-rise mt-8 flex flex-wrap items-center gap-3" style={rise(5)}>
+            <OpenSourcePill />
+            <div className="hero-rise mt-7 flex flex-wrap items-center gap-3" style={rise(6)}>
               <ButtonLink href="#work">
                 See my work
                 <span className="cue-nudge inline-flex">
@@ -131,7 +133,7 @@ export function AtAGlance() {
           </div>
 
           {/* Now. */}
-          <Tile label="Most recently" className="lg:col-span-5" i={6}>
+          <Tile label="Most recently" className="lg:col-span-5" i={7}>
             <p className="text-title text-[clamp(1.4rem,2.2vw,1.85rem)]">{cleartrip.title}</p>
             <p className="mt-2 leading-relaxed text-muted-inverse">
               {cleartrip.company} ({cleartrip.via}) · {formatPeriod(cleartrip.period)} · {cleartrip.location}
@@ -144,7 +146,7 @@ export function AtAGlance() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5">
             {/* Education. */}
-            <Tile label="Education" i={7}>
+            <Tile label="Education" i={8}>
               <p className="bg-linear-to-br from-[#8ec1ff] to-[#2dd4bf] bg-clip-text text-display text-5xl text-transparent">{school}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted-inverse">
                 {education.degree}. {education.specialization}.
@@ -155,7 +157,7 @@ export function AtAGlance() {
             </Tile>
 
             {/* Certifications. */}
-            <Tile label="Certified" i={8}>
+            <Tile label="Certified" i={9}>
               <ul className="grid gap-4">
                 {certifications.map((c) => (
                   <li key={c.name} className="flex gap-3">
@@ -176,7 +178,7 @@ export function AtAGlance() {
           </div>
 
           {/* The main project: what it does in a line, its path in three steps, and the way in. */}
-          <Tile label="Main project" className="lg:col-span-7" i={9}>
+          <Tile label="Main project" className="lg:col-span-7" i={10}>
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6" style={{ "--accent": main.accent } as CSSProperties}>
               <div className="min-w-0">
                 <p className="text-title text-[clamp(1.4rem,2.2vw,1.85rem)]" style={{ color: main.accent }}>
@@ -202,7 +204,7 @@ export function AtAGlance() {
           </Tile>
 
           {/* Practice: the figure, and the line it comes from. */}
-          <Tile label="Practice" className="lg:col-span-5" i={10}>
+          <Tile label="Practice" className="lg:col-span-5" i={11}>
             <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:gap-6 lg:flex-col lg:items-start lg:gap-2">
               <p className="flex flex-none items-baseline gap-2">
                 <span className="bg-linear-to-br from-[#9be15d] to-[#2cbb5d] bg-clip-text text-display text-[clamp(2.75rem,5vw,3.75rem)] text-transparent tabular-nums">
@@ -216,6 +218,44 @@ export function AtAGlance() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * The open-source proof, right under the intro: the projects' marks, where
+ * the work went, and how much of it is merged. Worked out from
+ * content/open-source.ts, so it stays true as pull requests are added.
+ */
+function OpenSourcePill() {
+  const stats = openSourceStats();
+  const projects = contributedProjects();
+  const names = projects.map((p) => (p.name.length > 12 ? p.repo.split("/")[1] : p.name));
+  return (
+    <a
+      href="#open-source"
+      className="hero-rise group mt-6 inline-flex min-h-11 max-w-full items-center gap-3 self-start rounded-2xl bg-[rgb(163_113_247/0.08)] py-2 pr-4 pl-2 ring-1 ring-[rgb(163_113_247/0.3)] transition-[background-color,box-shadow,scale] duration-(--dur-micro) ring-inset hover:bg-[rgb(163_113_247/0.14)] hover:ring-[rgb(163_113_247/0.5)] active:scale-[0.98]"
+      style={rise(5)}
+    >
+      <span aria-hidden="true" className="flex flex-none -space-x-1.5">
+        {projects.map((p) => (
+          <span
+            key={p.id}
+            className="grid size-7 place-items-center rounded-lg text-xs font-bold ring-2 ring-ink"
+            style={{ background: `color-mix(in oklab, ${p.accent} 30%, #15161a)`, color: p.accent }}
+          >
+            {p.name.charAt(0)}
+          </span>
+        ))}
+      </span>
+      <span className="min-w-0 text-sm leading-snug">
+        <span className="block font-medium text-fg-inverse">Open-source contributor to {names.join(" & ")}</span>
+        <span className="flex items-center gap-1.5 text-[#c4a5ff]">
+          <GitMerge className="size-3.5 flex-none" />
+          {stats.merged} merged · {stats.open} in review
+        </span>
+      </span>
+      <ArrowDown className="size-4 flex-none text-muted-inverse transition-transform duration-(--dur-base) ease-(--ease-out) group-hover:translate-y-0.5" />
+    </a>
   );
 }
 
