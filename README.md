@@ -57,7 +57,7 @@ Public copy lives in `src/content/*.ts`, not in components. When you change a cl
 
 ### Open-source contributions
 
-The homepage's Open source section, the hero's open-source line, and the résumé all read `src/content/open-source.ts`. To add a pull request, add an entry at the top of `contributions` (and its project to `ossProjects` the first time). When one is merged, set `status: "merged"` and its `merged` date. The counts, the order (merged first, then newest) and every GitHub link are worked out from those fields, and `tests/unit/open-source.test.ts` checks them.
+The homepage's Open source section, the hero's open-source line, and the résumé all read `src/content/open-source.ts`. To add a pull request, add an entry at the top of `contributions` (and its project to `ossProjects` the first time). When one is merged, set `status: "merged"` and its `merged` date. The counts, the order (merged first, then newest) and every GitHub link are worked out from those fields, and `tests/unit/open-source.test.ts` checks them. Each pull request gets a big card; `headline`, `points` and `showcase` (a short before-and-after drawn like a terminal) are optional and make it richer. The homepage shows three cards and a Show more button opens three at a time (`FIRST` and `STEP` in `OpenSource.tsx`).
 
 ### Illustrations vs screenshots
 

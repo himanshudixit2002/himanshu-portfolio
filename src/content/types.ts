@@ -183,4 +183,15 @@ export type Contribution = {
   fixes?: number;
   /** A few words on what it touched: language, area, tests, docs. */
   tags: string[];
+  /** The big line on its card, in plain words; the title is used without it. */
+  headline?: string;
+  /** Two or three short lines on what was done, from the pull request. */
+  points?: string[];
+  /** A small before-and-after, drawn like a terminal, from the pull request. */
+  showcase?: Showcase;
 };
+
+/** cmd: a command or call · out: plain output · ok: worked · err: failed. */
+export type ShowcaseLine = { kind: "cmd" | "out" | "ok" | "err"; text: string };
+
+export type Showcase = { before: ShowcaseLine[]; after: ShowcaseLine[] };
