@@ -8,7 +8,7 @@ import { formatPeriod } from "@/lib/format";
 import { Hint } from "@/components/explore/Hint";
 import { Portrait } from "@/components/identity/Portrait";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ArrowDown, ArrowRight, GitMerge } from "@/components/ui/icons";
+import { ArrowDown, ArrowRight, GitMerge, Star } from "@/components/ui/icons";
 import { HeroSpotlight } from "./HeroSpotlight";
 import s from "./glance.module.css";
 
@@ -229,32 +229,43 @@ export function AtAGlance() {
 function OpenSourcePill() {
   const stats = openSourceStats();
   const projects = contributedProjects();
-  const names = projects.map((p) => (p.name.length > 12 ? p.repo.split("/")[1] : p.name));
+  const short = (name: string, repo: string) => (name.length > 12 ? repo.split("/")[1] : name);
   return (
-    <a
-      href="#open-source"
-      className="hero-rise group mt-6 inline-flex min-h-11 max-w-full items-center gap-3 self-start rounded-2xl bg-[rgb(163_113_247/0.08)] py-2 pr-4 pl-2 ring-1 ring-[rgb(163_113_247/0.3)] transition-[background-color,box-shadow,scale] duration-(--dur-micro) ring-inset hover:bg-[rgb(163_113_247/0.14)] hover:ring-[rgb(163_113_247/0.5)] active:scale-[0.98]"
-      style={rise(5)}
-    >
-      <span aria-hidden="true" className="flex flex-none -space-x-1.5">
-        {projects.map((p) => (
-          <span
-            key={p.id}
-            className="grid size-7 place-items-center rounded-lg text-xs font-bold ring-2 ring-ink"
-            style={{ background: `color-mix(in oklab, ${p.accent} 30%, #15161a)`, color: p.accent }}
-          >
-            {p.name.charAt(0)}
+    <a href="#open-source" className={`hero-rise group ${s.oss}`} style={rise(5)}>
+      <span className={s.ossHead}>
+        <span aria-hidden="true" className="flex flex-none -space-x-1.5">
+          {projects.map((p) => (
+            <span
+              key={p.id}
+              className="grid size-7 place-items-center rounded-lg text-xs font-bold ring-2 ring-ink"
+              style={{ background: `color-mix(in oklab, ${p.accent} 30%, #15161a)`, color: p.accent }}
+            >
+              {p.name.charAt(0)}
+            </span>
+          ))}
+        </span>
+        <span className="min-w-0 text-sm leading-snug">
+          <span className="block font-medium text-fg-inverse">Open-source contributor</span>
+          <span className="flex items-center gap-1.5 text-[#c4a5ff]">
+            <GitMerge className="size-3.5 flex-none" />
+            {stats.merged} merged · {stats.open} in review
+          </span>
+        </span>
+        <ArrowDown className={`size-4 flex-none text-muted-inverse transition-transform duration-(--dur-base) ease-(--ease-out) group-hover:translate-y-0.5 ${s.ossArrow}`} />
+      </span>
+      <span className={s.ossRepos}>
+        {projects.map((p, k) => (
+          <span key={p.id} className={s.ossRepo} style={{ "--accent": p.accent, "--k": k } as CSSProperties}>
+            <span aria-hidden="true" className={s.ossDot} />
+            <span className="font-medium text-fg-inverse">{short(p.name, p.repo)}</span>
+            <Star className={`size-3.5 flex-none ${s.ossStar}`} />
+            <span className="font-mono text-xs tabular-nums text-muted-inverse">
+              {p.stars}
+              <span className="sr-only"> stars on GitHub</span>
+            </span>
           </span>
         ))}
       </span>
-      <span className="min-w-0 text-sm leading-snug">
-        <span className="block font-medium text-fg-inverse">Open-source contributor to {names.join(" & ")}</span>
-        <span className="flex items-center gap-1.5 text-[#c4a5ff]">
-          <GitMerge className="size-3.5 flex-none" />
-          {stats.merged} merged · {stats.open} in review
-        </span>
-      </span>
-      <ArrowDown className="size-4 flex-none text-muted-inverse transition-transform duration-(--dur-base) ease-(--ease-out) group-hover:translate-y-0.5" />
     </a>
   );
 }

@@ -10,6 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
+/** Star counts were read from GitHub on 2026-12-18 (quarkus 16,037; POT 2,878). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
