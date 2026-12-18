@@ -118,6 +118,17 @@ export function validateContributions(projects: readonly OssProject[], contribut
       if (!c.merged || !DATE.test(c.merged)) problems.push(`${at}: a merged pull request needs its merge date`);
       else if (c.merged < c.opened) problems.push(`${at}: merged before it was opened`);
     } else if (c.merged) problems.push(`${at}: only a merged pull request has a merge date`);
+    if (c.headline !== undefined && (!c.headline.trim() || c.headline.length > 80)) problems.push(`${at}: headline must be at most 80 characters`);
+    if (c.points && (c.points.length === 0 || c.points.length > 4 || c.points.some((t) => !t.trim() || t.length > 140)))
+      problems.push(`${at}: points must be one to four lines of at most 140 characters`);
+    if (c.showcase) {
+      for (const side of ["before", "after"] as const) {
+        const lines = c.showcase[side];
+        if (lines.length === 0 || lines.length > 5) problems.push(`${at}: showcase ${side} needs one to five lines`);
+        if (lines.some((l) => !l.text.trim() || !["cmd", "out", "ok", "err"].includes(l.kind)))
+          problems.push(`${at}: showcase ${side} has an empty line or an unknown kind`);
+      }
+    }
   }
   return problems;
 }

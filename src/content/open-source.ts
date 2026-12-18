@@ -4,7 +4,8 @@ import type { Contribution, OssProject } from "./types";
  * Open-source contributions, shown near the top of the homepage and on the
  * résumé. To add one: add its project below (once), then add the pull
  * request to `contributions`. When a pull request is merged, set its status
- * to "merged" and add the merge date. Everything else (the counts, the
+ * to "merged" and add the merge date. headline, points and showcase are
+ * optional and make its card richer. Everything else (the counts, the
  * order, the links) is worked out from these two lists, and
  * tests/unit/open-source.test.ts checks them.
  */
@@ -35,11 +36,28 @@ export const contributions: Contribution[] = [
     project: "quarkus",
     number: 59456,
     title: "Allow choosing the key type in the Let's Encrypt CLI",
-    summary: "Adds --key-algorithm (RSA or EC) and --key-size to issuing and renewing certificates, where every key used to be RSA 2048.",
+    summary: "Adds a --key-algorithm option to issuing and renewing certificates (RSA 2048 to 4096, or EC 256 and 384), where every key used to be RSA 2048.",
     status: "open",
     opened: "2026-12-17",
     fixes: 59408,
     tags: ["Java", "CLI", "TLS", "Docs", "Tests"],
+    headline: "Pick the key type for Let's Encrypt certificates",
+    points: [
+      "Added --key-algorithm to issue-certificate and renew-certificate: RSA-2048, RSA-3072, RSA-4096, EC-256 or EC-384.",
+      "Issuing works as before when you leave it out, and renewing keeps the key type of the current certificate.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "quarkus tls lets-encrypt issue-certificate" },
+        { kind: "out", text: "key: RSA 2048, always" },
+      ],
+      after: [
+        { kind: "cmd", text: "quarkus tls lets-encrypt issue-certificate --key-algorithm EC-384" },
+        { kind: "ok", text: "key: EC 384" },
+        { kind: "cmd", text: "quarkus tls lets-encrypt renew-certificate" },
+        { kind: "ok", text: "keeps the current key type" },
+      ],
+    },
   },
   {
     project: "quarkus",
@@ -51,6 +69,24 @@ export const contributions: Contribution[] = [
     merged: "2026-12-16",
     fixes: 59412,
     tags: ["Java", "Jandex", "Build", "Tests"],
+    headline: "Fixed a build crash in Quarkus' class indexing",
+    points: [
+      "Any file ending in .class was read as bytecode, so a plain-text service file under META-INF broke the build.",
+      "Indexing now skips META-INF but keeps multi-release classes, through one helper used for jars, folders and app classes.",
+      "Added tests that index a jar and a folder holding such a file.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "index META-INF/services/foo.class" },
+        { kind: "err", text: "Jandex: invalid class file" },
+        { kind: "err", text: "build fails" },
+      ],
+      after: [
+        { kind: "out", text: "skip  META-INF/services/foo.class" },
+        { kind: "out", text: "index META-INF/versions/<n>/*.class" },
+        { kind: "ok", text: "build passes" },
+      ],
+    },
   },
   {
     project: "pot",
@@ -61,6 +97,22 @@ export const contributions: Contribution[] = [
     opened: "2026-12-15",
     fixes: 956,
     tags: ["Python", "NumPy", "Solvers", "Docs", "Tests"],
+    headline: "Made ot.solve run the solver you ask for",
+    points: [
+      "For unbalanced OT, method was ignored: \"mm\" and \"lbfgsb\" quietly ran Sinkhorn and returned its result.",
+      "They now call mm_unbalanced and lbfgsb_unbalanced, and a new log-domain solver handles \"sinkhorn_log\".",
+      "Cases that can't work raise a clear error, with tests that fail before the fix and pass after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: 'ot.solve(M, a, b, reg=0.5, unbalanced=1.0, method="mm")' },
+        { kind: "err", text: "runs Sinkhorn anyway, no warning" },
+      ],
+      after: [
+        { kind: "cmd", text: 'ot.solve(M, a, b, reg=0.5, unbalanced=1.0, method="mm")' },
+        { kind: "ok", text: "runs mm_unbalanced" },
+      ],
+    },
   },
 ];
 

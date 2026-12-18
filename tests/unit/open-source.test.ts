@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ShowMore } from "@/components/home/ShowMore";
 import {
   allPullsHref,
   contributedProjects,
@@ -62,5 +65,43 @@ describe("contribution validation catches problems", () => {
     expect(problems.some((p) => p.includes("needs its merge date"))).toBe(true);
     expect(problems.some((p) => p.includes("only a merged"))).toBe(true);
     expect(problems.some((p) => p.includes("160 characters"))).toBe(true);
+  });
+
+  it("long headlines, too many points and empty before-and-after panels", () => {
+    const problems = validateContributions(ossProjects, [
+      pr({ number: 9, headline: "x".repeat(90) }),
+      pr({ number: 10, points: ["a", "b", "c", "d", "e"] }),
+      pr({ number: 11, showcase: { before: [], after: [{ kind: "ok", text: "" }] } }),
+    ]);
+    expect(problems.some((p) => p.includes("headline"))).toBe(true);
+    expect(problems.some((p) => p.includes("one to four lines"))).toBe(true);
+    expect(problems.some((p) => p.includes("showcase before"))).toBe(true);
+    expect(problems.some((p) => p.includes("empty line"))).toBe(true);
+  });
+});
+
+describe("Show more", () => {
+  const render = (n: number) =>
+    renderToStaticMarkup(
+      createElement(
+        ShowMore,
+        { initial: 3, step: 3, label: "Pull requests" },
+        Array.from({ length: n }, (_, i) => createElement("article", { key: i }, `card ${i}`)),
+      ),
+    );
+
+  it("puts every card in the HTML but opens only the first three", () => {
+    const html = render(8);
+    expect(html.match(/<li/g)).toHaveLength(8);
+    expect(html.match(/data-open/g)).toHaveLength(3);
+    expect(html.match(/data-later/g)).toHaveLength(5);
+    expect(html).toContain("Show 3 more");
+    expect(html).toContain("Showing 3 of 8");
+  });
+
+  it("has no button when everything already fits", () => {
+    const html = render(3);
+    expect(html).not.toContain("Show");
+    expect(html).not.toContain("data-later");
   });
 });

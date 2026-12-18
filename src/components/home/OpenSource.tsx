@@ -9,13 +9,17 @@ import {
   pullHref,
   repoHref,
 } from "@/content/open-source";
-import type { Contribution } from "@/content/types";
+import type { Contribution, ShowcaseLine } from "@/content/types";
 import { formatDay } from "@/lib/format";
-import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ArrowUpRight, GitMerge, GitPullRequest, Star } from "@/components/ui/icons";
+import { ArrowDown, ArrowUpRight, Check, GitMerge, GitPullRequest, Star } from "@/components/ui/icons";
+import { ShowMore } from "./ShowMore";
 import s from "./oss.module.css";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
+
+/** Cards on the homepage before "Show more", and how many each press adds. */
+const FIRST = 3;
+const STEP = 3;
 
 const STATUS = {
   merged: { label: "Merged", Icon: GitMerge },
@@ -24,10 +28,14 @@ const STATUS = {
 } as const;
 
 /**
- * Open-source work, straight after the first screen: the counts, the
- * projects, then every pull request as a node on a commit graph — merged
- * ones filled, open ones ringed — with what it changed in one line. All of
- * it comes from content/open-source.ts, so a new pull request is one entry.
+ * Open-source work, straight after the first screen. The counts and the
+ * projects up top, then one big card per pull request: a plain headline,
+ * what was done, and a small before-and-after drawn like a terminal. Three
+ * show at first and "Show more" opens three at a time, so twenty pull
+ * requests stay one tidy section rather than an endless scroll. On phones
+ * each card is a single column; from 1024px the before-and-after sits
+ * beside the words, on alternate sides. Everything comes from
+ * content/open-source.ts, so a new pull request is one entry there.
  */
 export function OpenSource() {
   const stats = openSourceStats();
@@ -36,7 +44,7 @@ export function OpenSource() {
 
   const figures = [
     { value: String(stats.merged), label: stats.merged === 1 ? "Pull request merged" : "Pull requests merged" },
-    { value: String(stats.pulls), label: "Pull requests opened" },
+    { value: String(stats.open), label: "In review now" },
     { value: String(stats.projects), label: stats.projects === 1 ? "Project" : "Projects" },
     { value: stats.stars, label: "GitHub stars on them" },
   ];
@@ -45,145 +53,211 @@ export function OpenSource() {
     <section
       id="open-source"
       aria-labelledby="oss-title"
-      data-xray="Server-rendered from content/open-source.ts · the graph line draws with scroll in CSS · no client JavaScript"
+      data-xray="Server-rendered from content/open-source.ts · Show more is a small client island · CSS before-and-after panels"
       data-tone="dark"
       className="relative isolate section-y overflow-clip bg-ink"
     >
       <div aria-hidden="true" className={s.glow} />
       <div className="container-page">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-16">
-          <div className="lg:self-start">
+        <header className={s.head}>
+          <div>
             <p data-reveal className="inline-flex items-center gap-2 text-eyebrow text-[#c4a5ff]">
               <GitMerge className="size-4" />
               Open source
             </p>
-            <h2 id="oss-title" data-reveal className="mt-4 text-display text-[clamp(2.25rem,5vw,4rem)] text-balance">
+            <h2 id="oss-title" data-reveal className="mt-4 text-display text-[clamp(2.25rem,6vw,4.5rem)] text-balance">
               Code that ships upstream.
             </h2>
             <p data-reveal className="text-lede mt-5 max-w-xl text-muted-inverse">
-              Fixes and features for open-source projects that thousands of developers build on, each with tests, reviewed by the
+              Fixes and features for open-source projects that thousands of developers build on, each with tests and reviewed by the
               maintainers.
             </p>
-
-            <dl data-reveal className="mt-8 grid grid-cols-2 gap-3">
-              {figures.map((f) => (
-                <div key={f.label} className={s.figure}>
-                  <dt className="text-xs leading-snug text-dim-inverse">{f.label}</dt>
-                  <dd className="text-display order-first text-[clamp(2rem,3.4vw,2.75rem)] tabular-nums">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <ul data-reveal className="mt-6 grid gap-2.5" aria-label="Projects contributed to">
-              {projects.map((p) => (
-                <li key={p.id}>
-                  <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={`group ${s.project}`} style={vars({ "--accent": p.accent })}>
-                    <span aria-hidden="true" className={s.mark}>
-                      {p.name.charAt(0)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-fg-inverse">{p.name}</span>
-                      <span className="block truncate text-sm text-muted-inverse">{p.description}</span>
-                    </span>
-                    <span className="flex flex-none items-center gap-3 font-mono text-xs text-dim-inverse">
-                      <span className="hidden sm:inline">{p.language}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="size-3.5" />
-                        {p.stars}
-                      </span>
-                      <ArrowUpRight className="size-4 transition-transform duration-(--dur-base) ease-(--ease-out) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div data-reveal className="mt-7">
-              <ButtonLink href={allPullsHref} variant="secondary" external>
-                All my pull requests
-              </ButtonLink>
-            </div>
           </div>
 
-          <ol className={s.graph} aria-label="Pull requests">
-            {list.map((c, i) => (
-              <PullRequest key={`${c.project}-${c.number}`} c={c} i={i} />
+          <dl data-reveal className={s.figures}>
+            {figures.map((f) => (
+              <div key={f.label} className={s.figure}>
+                <dt className="text-xs leading-snug text-dim-inverse">{f.label}</dt>
+                <dd className="order-first text-display text-[clamp(1.875rem,4vw,2.75rem)] tabular-nums">{f.value}</dd>
+              </div>
             ))}
-          </ol>
+          </dl>
+        </header>
+
+        <ul data-reveal className={s.projects} aria-label="Projects contributed to">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={`group ${s.project}`} style={vars({ "--accent": p.accent })}>
+                <span aria-hidden="true" className={s.mark}>
+                  {p.name.charAt(0)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-fg-inverse">{p.name}</span>
+                  <span className="block font-mono text-xs text-dim-inverse">
+                    {p.language} · <Star className="inline size-3 align-[-1px]" /> {p.stars}
+                  </span>
+                </span>
+                <ArrowUpRight className={`size-4 flex-none text-dim-inverse ${s.nudge}`} />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 md:mt-14">
+          <ShowMore
+            initial={FIRST}
+            step={STEP}
+            label="Pull requests"
+            footer={
+              <p className="mt-8 text-center text-sm text-muted-inverse">
+                <a href={allPullsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-medium hover:text-fg-inverse">
+                  <span className="link-draw">Every pull request on GitHub</span>
+                  <ArrowUpRight className="size-4" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            }
+          >
+            {list.map((c, i) => (
+              <Spotlight key={`${c.project}-${c.number}`} c={c} i={i} total={list.length} />
+            ))}
+          </ShowMore>
         </div>
       </div>
     </section>
   );
 }
 
-function PullRequest({ c, i }: { c: Contribution; i: number }) {
+function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number }) {
   const project = projectOf(c);
   const { label, Icon } = STATUS[c.status];
   const issue = issueHref(c);
   const sameDay = c.status === "merged" && c.merged === c.opened;
+  const id = `pr-${c.project}-${c.number}`;
 
   return (
-    <li className={`sd-rise ${s.item}`} data-status={c.status} style={vars({ "--accent": project.accent, "--sd-i": i })}>
-      <span aria-hidden="true" className={s.node}>
-        <Icon className="size-3.5" />
-      </span>
-      <article className={s.card}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-inverse">
-            <span aria-hidden="true" className={s.dot} />
-            {project.repo}
-          </span>
-          <span className={s.badge} data-status={c.status}>
-            <Icon className="size-3.5" />
-            {label}
-          </span>
-        </div>
+    <article
+      aria-labelledby={id}
+      className={s.card}
+      data-status={c.status}
+      data-panel={c.showcase ? "" : undefined}
+      style={vars({ "--accent": project.accent })}
+    >
+      <span aria-hidden="true" className={s.cardGlow} />
 
-        <h3 className="mt-3 text-lg leading-snug font-semibold tracking-[-0.015em] text-fg-inverse sm:text-xl">
-          <a href={pullHref(c)} target="_blank" rel="noopener noreferrer" className={s.stretch}>
-            {c.title}
-            <span className="ml-1.5 font-normal text-dim-inverse">#{c.number}</span>
+      <div className={s.top}>
+        <a href={repoHref(project)} target="_blank" rel="noopener noreferrer" className={s.repo}>
+          <span aria-hidden="true" className={s.mark}>
+            {project.name.charAt(0)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-fg-inverse">{project.name}</span>
+            <span className="block truncate font-mono text-xs text-dim-inverse">{project.repo}</span>
+          </span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        <span className={s.badge}>
+          <Icon className="size-3.5" />
+          {label}
+        </span>
+        <span aria-hidden="true" className={s.count}>
+          {String(i + 1).padStart(2, "0")}
+          <span>/{String(total).padStart(2, "0")}</span>
+        </span>
+      </div>
+
+      <div className={s.body}>
+        <h3 id={id} className="text-title text-[clamp(1.625rem,3.4vw,2.5rem)] leading-[1.1] text-balance">
+          <a href={pullHref(c)} target="_blank" rel="noopener noreferrer" className={s.headline}>
+            {c.headline ?? c.title}
             <span className="sr-only"> (pull request on GitHub, opens in a new tab)</span>
           </a>
         </h3>
-        <p className="mt-2 leading-relaxed text-muted-inverse">{c.summary}</p>
+        <p className="mt-3 font-mono text-xs leading-relaxed text-dim-inverse">
+          #{c.number} · {c.title}
+        </p>
 
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Touches">
+        {c.points?.length ? (
+          <ul className={s.points}>
+            {c.points.map((t) => (
+              <li key={t}>
+                <Check className="mt-1 size-4 flex-none" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-5 text-lg leading-relaxed text-muted-inverse">{c.summary}</p>
+        )}
+
+        <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Touches">
           {c.tags.map((t) => (
             <li key={t} className={s.tag}>
               {t}
             </li>
           ))}
         </ul>
+      </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/8 pt-4 text-sm">
-          <p className="text-dim-inverse">
-            {c.status === "merged" && c.merged ? (
-              <>
-                Merged <time dateTime={c.merged}>{formatDay(c.merged)}</time>
-                {sameDay && <span className={s.flash}> · same day it was opened</span>}
-              </>
-            ) : (
-              <>
-                Opened <time dateTime={c.opened}>{formatDay(c.opened)}</time>
-              </>
-            )}
-          </p>
-          <span className="flex items-center gap-4">
-            {issue && (
-              <a href={issue} target="_blank" rel="noopener noreferrer" className="relative z-1 font-medium text-muted-inverse hover:text-fg-inverse">
+      {c.showcase && (
+        <figure className={s.panel} aria-label="Before and after this pull request">
+          <Terminal side="before" lines={c.showcase.before} />
+          <span aria-hidden="true" className={s.flow}>
+            <ArrowDown className="size-4" />
+          </span>
+          <Terminal side="after" lines={c.showcase.after} />
+        </figure>
+      )}
+
+      <div className={s.foot}>
+        <p className="text-sm text-dim-inverse">
+          {c.status === "merged" && c.merged ? (
+            <>
+              Merged <time dateTime={c.merged}>{formatDay(c.merged)}</time>
+              {sameDay && <span className="text-[#c4a5ff]"> · the day it was opened</span>}
+            </>
+          ) : (
+            <>
+              Opened <time dateTime={c.opened}>{formatDay(c.opened)}</time>
+            </>
+          )}
+          {issue && (
+            <>
+              {" · "}
+              <a href={issue} target="_blank" rel="noopener noreferrer" className="font-medium text-muted-inverse hover:text-fg-inverse">
                 <span className="link-draw">Fixes #{c.fixes}</span>
                 <span className="sr-only"> (issue on GitHub, opens in a new tab)</span>
               </a>
-            )}
-            <span aria-hidden="true" className="inline-flex items-center gap-1 font-medium text-accent-bright">
-              View PR
-              <ArrowUpRight className={`size-4 ${s.arrow}`} />
-            </span>
+            </>
+          )}
+        </p>
+        <a href={pullHref(c)} target="_blank" rel="noopener noreferrer" className={`group ${s.cta}`}>
+          View pull request
+          <ArrowUpRight className={`size-4 ${s.nudge}`} />
+          <span className="sr-only"> #{c.number} on GitHub (opens in a new tab)</span>
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function Terminal({ side, lines }: { side: "before" | "after"; lines: ShowcaseLine[] }) {
+  return (
+    <div className={s.term} data-side={side}>
+      <p className={s.bar}>
+        <span aria-hidden="true" className={s.dots} />
+        {side === "before" ? "Before" : "After"}
+      </p>
+      <code className={s.code}>
+        {lines.map((l, k) => (
+          <span key={k} className={s.line} data-kind={l.kind}>
+            {l.kind === "ok" && <span className="sr-only">Works: </span>}
+            {l.kind === "err" && <span className="sr-only">Fails: </span>}
+            {l.text}
           </span>
-        </div>
-      </article>
-    </li>
+        ))}
+      </code>
+    </div>
   );
 }
