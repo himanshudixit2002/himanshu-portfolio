@@ -1,0 +1,658 @@
+/*
+ * The open-source viewer (ReelViewer.tsx, app/open-source/page.tsx).
+ * One slide per screen with scroll snap. Phones and tablets: a full-screen
+ * reel with dots down the right edge. From 1024px: an index on the left and
+ * the slides beside it, each laid out in two columns so it fills the screen.
+ */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--color-ink);
+  color: var(--color-fg-inverse);
+}
+
+@media (min-width: 64rem) {
+  .viewer {
+    grid-template-columns: 19rem minmax(0, 1fr);
+  }
+}
+
+.progress {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 2px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a371f7, var(--accent));
+  transform-origin: left;
+  transition: scale var(--dur-slow) var(--ease-out);
+}
+
+/* ── Top bar: counter and Close ───────────────────────────────────────── */
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 0.6rem) 0.75rem 0.6rem 1.25rem;
+  background: linear-gradient(var(--color-ink) 30%, transparent);
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    left: 19rem;
+    padding: 1.25rem 1.5rem 1rem 2.5rem;
+    background: none;
+  }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    scale var(--dur-micro) var(--ease-out);
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.close:active {
+  scale: 0.94;
+}
+
+/* ── Desktop index ────────────────────────────────────────────────────── */
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .rail {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 2rem 1.25rem 1.5rem;
+    background: rgb(255 255 255 / 0.02);
+    border-right: 1px solid rgb(255 255 255 / 0.08);
+  }
+}
+
+.index {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+}
+
+.entry {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.9rem;
+  color: var(--color-muted-inverse);
+  text-align: left;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.entry:hover {
+  background: rgb(255 255 255 / 0.04);
+  color: var(--color-fg-inverse);
+}
+
+.entry[aria-current] {
+  background: color-mix(in oklab, var(--accent) 10%, rgb(255 255 255 / 0.03));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--color-fg-inverse);
+}
+
+.entryDot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.entryDot[data-status="merged"] {
+  box-shadow: 0 0 0 3px rgb(163 113 247 / 0.45);
+}
+
+.entryLabel {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.entrySub {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--color-dim-inverse);
+  font: 0.6875rem/1.3 var(--font-mono);
+}
+
+.keys {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  color: var(--color-dim-inverse);
+  font-size: 0.75rem;
+}
+
+.keys kbd {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  font: 0.6875rem var(--font-mono);
+}
+
+/* ── The slides ───────────────────────────────────────────────────────── */
+
+.stage {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
+}
+
+:global(html[data-motion="full"]) .stage {
+  scroll-behavior: smooth;
+}
+
+.slide {
+  position: relative;
+  height: 100%;
+  overflow: hidden auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scrollbar-width: none;
+}
+
+.slide::-webkit-scrollbar {
+  display: none;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50rem 34rem at 88% 8%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 0% 100%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%);
+}
+
+.cover,
+.end,
+.pull {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + 4.25rem) 2.5rem calc(env(safe-area-inset-bottom) + 1.5rem) 1.25rem;
+}
+
+/* The glow spans the whole slide, not just the column of text. */
+.cover > .glow,
+.end > .glow,
+.pull > .glow {
+  inset: 0 -50vw;
+}
+
+.cover,
+.end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 64rem;
+}
+
+@media (min-width: 40rem) {
+  .cover,
+  .end,
+  .pull {
+    padding-right: 3.5rem;
+    padding-left: 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .cover,
+  .end,
+  .pull {
+    padding: 5rem 5rem 4rem;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding: 1rem 0;
+  border-block: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.stats > div:first-child dd > span:first-child {
+  background: linear-gradient(135deg, #d2b8ff, #a371f7);
+  background-clip: text;
+  color: transparent;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 38%, transparent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.chip:hover {
+  background: color-mix(in oklab, var(--accent) 12%, rgb(255 255 255 / 0.04));
+}
+
+.chipDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 2.5rem;
+  color: var(--color-muted-inverse);
+  font-size: 0.875rem;
+}
+
+.hintIcon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 4px;
+  }
+}
+
+:global(html[data-motion="full"]) .hintIcon {
+  animation: bob 1.8s var(--ease-out) infinite;
+}
+
+.hintKeys {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hintTouch {
+    display: none;
+  }
+
+  .hintKeys {
+    display: inline;
+  }
+}
+
+/* A pull request: phones stack the words, the before-and-after and the
+   buttons; from 1024px the before-and-after takes the right half. */
+.pull {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "words" "panel" "actions";
+  align-content: center;
+  gap: 1.1rem;
+  max-width: 46rem;
+}
+
+@media (min-width: 64rem) {
+  .pull[data-panel] {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas: "words panel" "actions panel";
+    column-gap: 4rem;
+    row-gap: 2rem;
+    max-width: 84rem;
+  }
+
+  .pull:not([data-panel]) {
+    max-width: 56rem;
+  }
+}
+
+.words {
+  grid-area: words;
+  min-width: 0;
+}
+
+.watermark {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -0.15em;
+  z-index: -1;
+  color: rgb(255 255 255 / 0.035);
+  font: 700 clamp(8rem, 34vw, 20rem) / 1 var(--font-mono);
+  letter-spacing: -0.06em;
+  pointer-events: none;
+}
+
+.badge {
+  --status: #3fb950;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--status) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--status) 45%, transparent);
+  color: color-mix(in oklab, var(--status) 70%, white);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge[data-status="merged"] {
+  --status: #a371f7;
+}
+
+.badge[data-status="closed"] {
+  --status: #8b949e;
+}
+
+.headline {
+  margin-top: 1rem;
+  font-size: clamp(1.75rem, 7.5vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  .headline {
+    font-size: clamp(2.5rem, 3.6vw, 4rem);
+  }
+}
+
+.summary {
+  display: -webkit-box;
+  margin-top: 0.9rem;
+  overflow: hidden;
+  color: var(--color-muted-inverse);
+  line-height: 1.55;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* Phones get the one-line summary; big screens get the full list. */
+.points {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .summary:has(+ .points) {
+    display: none;
+  }
+
+  .points {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 1.75rem;
+  }
+
+  .points > li {
+    display: flex;
+    gap: 0.75rem;
+    color: var(--color-muted-inverse);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .points svg {
+    color: color-mix(in oklab, var(--accent) 75%, white);
+  }
+}
+
+.panel {
+  grid-area: panel;
+  display: grid;
+  gap: 0.45rem;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Smaller code on phones so a panel stays on one screen. */
+@media (max-width: 63.99rem) {
+  .panel code {
+    padding: 0.65rem 0.8rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .panel code {
+    font-size: 0.875rem;
+  }
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.actions > .primary {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 40rem) {
+  .actions > .primary {
+    flex: none;
+  }
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    scale var(--dur-micro) var(--ease-out);
+}
+
+.primary {
+  background: var(--color-fg-inverse);
+  color: var(--color-ink);
+}
+
+.primary:hover {
+  background: #fff;
+}
+
+.secondary {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+  color: var(--color-fg-inverse);
+}
+
+.secondary:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.primary:active,
+.secondary:active {
+  scale: 0.97;
+}
+
+/* Short phones: drop the last part of the summary before anything else. */
+@media (max-width: 63.99rem) and (max-height: 44rem) {
+  .summary {
+    -webkit-line-clamp: 2;
+  }
+
+  .headline {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+  }
+}
+
+/* ── Dots (phones) and step buttons (desktop) ─────────────────────────── */
+
+.dots {
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.dots > span {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.3);
+  transition:
+    height var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.dots > span[data-on] {
+  height: 1.25rem;
+  background: var(--accent);
+}
+
+.step {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .dots {
+    display: none;
+  }
+
+  .step {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+.stepButton {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+.stepButton:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.stepButton:disabled {
+  opacity: 0.3;
+}
+
+/* ── Arrivals ─────────────────────────────────────────────────────────────
+ * Once the viewer is running, a slide's parts rise in as it becomes the
+ * one on screen. Without JavaScript, or with reduced motion, they simply
+ * show. */
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide [data-anim] {
+  transition:
+    opacity 0.6s var(--ease-out),
+    translate 0.6s var(--ease-out);
+}
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide:not([data-active]) [data-anim] {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition-duration: 0s;
+}
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide[data-active] [data-anim]:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide[data-active] [data-anim]:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide[data-active] [data-anim]:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+:global(html[data-motion="full"]) .viewer[data-ready] .slide[data-active] [data-anim]:nth-child(n + 5) {
+  transition-delay: 280ms;
+}

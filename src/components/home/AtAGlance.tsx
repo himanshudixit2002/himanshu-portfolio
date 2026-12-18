@@ -8,7 +8,8 @@ import { formatPeriod } from "@/lib/format";
 import { Hint } from "@/components/explore/Hint";
 import { Portrait } from "@/components/identity/Portrait";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { ArrowDown, ArrowRight, GitMerge, Star } from "@/components/ui/icons";
+import { ArrowDown, ArrowRight, GitMerge, Play, Star } from "@/components/ui/icons";
+import { ReelLink } from "@/components/oss/ReelViewer";
 import { HeroSpotlight } from "./HeroSpotlight";
 import s from "./glance.module.css";
 
@@ -231,7 +232,7 @@ function OpenSourcePill() {
   const projects = contributedProjects();
   const short = (name: string, repo: string) => (name.length > 12 ? repo.split("/")[1] : name);
   return (
-    <a href="#open-source" className={`hero-rise group ${s.oss}`} style={rise(5)}>
+    <ReelLink className={`hero-rise group ${s.oss}`} style={rise(5)}>
       <span className={s.ossHead}>
         <span aria-hidden="true" className="flex flex-none -space-x-1.5">
           {projects.map((p) => (
@@ -251,7 +252,10 @@ function OpenSourcePill() {
             {stats.merged} merged · {stats.open} in review
           </span>
         </span>
-        <ArrowDown className={`size-4 flex-none text-muted-inverse transition-transform duration-(--dur-base) ease-(--ease-out) group-hover:translate-y-0.5 ${s.ossArrow}`} />
+        <span className={s.ossOpen}>
+          <Play className="size-3" />
+          <span className="sr-only">Open them full screen</span>
+        </span>
       </span>
       <span className={s.ossRepos}>
         {projects.map((p, k) => (
@@ -266,7 +270,7 @@ function OpenSourcePill() {
           </span>
         ))}
       </span>
-    </a>
+    </ReelLink>
   );
 }
 

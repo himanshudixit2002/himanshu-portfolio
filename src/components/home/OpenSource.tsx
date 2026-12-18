@@ -11,7 +11,8 @@ import {
 } from "@/content/open-source";
 import type { Contribution, ShowcaseLine } from "@/content/types";
 import { formatDay } from "@/lib/format";
-import { ArrowDown, ArrowUpRight, Check, GitMerge, GitPullRequest, Star } from "@/components/ui/icons";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, GitMerge, GitPullRequest, Play, Star } from "@/components/ui/icons";
+import { ReelLink } from "@/components/oss/ReelViewer";
 import { ShowMore } from "./ShowMore";
 import s from "./oss.module.css";
 
@@ -21,7 +22,7 @@ const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const FIRST = 3;
 const STEP = 3;
 
-const STATUS = {
+export const STATUS = {
   merged: { label: "Merged", Icon: GitMerge },
   open: { label: "In review", Icon: GitPullRequest },
   closed: { label: "Closed", Icon: GitPullRequest },
@@ -111,6 +112,16 @@ export function OpenSource() {
             </li>
           ))}
         </ul>
+
+        <div data-reveal className="mt-6">
+          <ReelLink className={`group ${s.watch}`}>
+            <span aria-hidden="true" className={s.watchIcon}>
+              <Play className="size-3.5" />
+            </span>
+            See them one at a time, full screen
+            <ArrowRight className={`size-4 ${s.slide}`} />
+          </ReelLink>
+        </div>
 
         <div className="mt-10 md:mt-14">
           <ShowMore
@@ -258,7 +269,7 @@ function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number 
   );
 }
 
-function Terminal({ side, lines }: { side: "before" | "after"; lines: ShowcaseLine[] }) {
+export function Terminal({ side, lines }: { side: "before" | "after"; lines: ShowcaseLine[] }) {
   return (
     <div className={s.term} data-side={side}>
       <p className={s.bar}>
