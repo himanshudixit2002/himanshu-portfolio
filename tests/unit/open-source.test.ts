@@ -32,6 +32,13 @@ describe("open-source contributions", () => {
     expect(isValidHref(allPullsHref)).toBe(true);
   });
 
+  it("link to an issue in another repo when fixesRepo is set", () => {
+    expect(issueHref(pr({ project: "quarkus", fixes: 12, fixesRepo: "flutter/flutter" }))).toBe("https://github.com/flutter/flutter/issues/12");
+    expect(issueHref(pr({ project: "quarkus", fixes: 12, fixesRepo: undefined }))).toBe("https://github.com/quarkusio/quarkus/issues/12");
+    const problems = validateContributions(ossProjects, [pr({ fixes: undefined, fixesRepo: "flutter/flutter" })]);
+    expect(problems.some((p) => p.includes("fixesRepo"))).toBe(true);
+  });
+
   it("show merged work first, newest first", () => {
     const ordered = orderedContributions([
       pr({ number: 1, status: "open", opened: "2026-12-20", merged: undefined }),

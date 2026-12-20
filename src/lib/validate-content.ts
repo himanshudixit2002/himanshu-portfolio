@@ -110,6 +110,7 @@ export function validateContributions(projects: readonly OssProject[], contribut
     if (seen.has(`${c.project}#${c.number}`)) problems.push(`${at}: listed twice`);
     seen.add(`${c.project}#${c.number}`);
     if (!Number.isInteger(c.number) || c.number <= 0) problems.push(`${at}: number must be a positive integer`);
+    if (c.fixesRepo !== undefined && (!c.fixes || !/^[\w.-]+\/[\w.-]+$/.test(c.fixesRepo))) problems.push(`${at}: fixesRepo must be owner/name, next to fixes`);
     if (!c.title.trim()) problems.push(`${at}: title is empty`);
     if (!c.summary.trim() || c.summary.length > 160) problems.push(`${at}: summary must be one line of at most 160 characters`);
     if (c.tags.length === 0) problems.push(`${at}: needs at least one tag`);
