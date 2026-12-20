@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-18 (quarkus 16,037; POT 2,878). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-20 (quarkus 16,042; POT 2,878; pytorch-lightning 31,530). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -30,13 +30,48 @@ export const ossProjects: OssProject[] = [
     stars: "2.9k",
     accent: "#f5b942",
   },
+  {
+    id: "lightning",
+    name: "PyTorch Lightning",
+    repo: "Lightning-AI/pytorch-lightning",
+    description: "Deep learning framework for training PyTorch models",
+    language: "Python",
+    stars: "31.5k",
+    accent: "#792ee5",
+  },
 ];
 
 export const contributions: Contribution[] = [
   {
+    project: "lightning",
+    number: 22375,
+    title: "Fix LightningCLI failing to link subcommand arguments such as ckpt_path",
+    summary: "Lets LightningCLI link ckpt_path and other subcommand arguments, by adding them to the parser before add_arguments_to_parser runs.",
+    status: "open",
+    opened: "2026-12-19",
+    fixes: 18885,
+    tags: ["Python", "CLI", "jsonargparse", "Tests"],
+    headline: "Fixed linking ckpt_path in LightningCLI",
+    points: [
+      "Linking ckpt_path in add_arguments_to_parser crashed with \"No action for key\", since subcommand arguments were added after it.",
+      "Subcommand arguments like ckpt_path, weights_only and verbose are now added first, then the custom ones, through one shared helper.",
+      "Added a test for fit, validate, test and predict that fails before the fix and passes after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: 'parser.link_arguments("ckpt_path", "my_callback.ckpt_path")' },
+        { kind: "err", text: 'ValueError: No action for key "ckpt_path"' },
+      ],
+      after: [
+        { kind: "cmd", text: 'parser.link_arguments("ckpt_path", "my_callback.ckpt_path")' },
+        { kind: "ok", text: "linked for fit, validate, test and predict" },
+      ],
+    },
+  },
+  {
     project: "quarkus",
     number: 59456,
-    title: "Allow choosing the key type in the Let's Encrypt CLI",
+    title: "Allow choosing the key algorithm in the Let's Encrypt CLI",
     summary: "Adds a --key-algorithm option to issuing and renewing certificates (RSA 2048 to 4096, or EC 256 and 384), where every key used to be RSA 2048.",
     status: "open",
     opened: "2026-12-17",
