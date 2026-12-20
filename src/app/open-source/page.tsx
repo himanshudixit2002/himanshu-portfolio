@@ -22,7 +22,7 @@ import s from "@/components/oss/reel.module.css";
 
 export const metadata: Metadata = {
   title: "Open source",
-  description: "Himanshu Dixit's pull requests to Quarkus, PyTorch Lightning, Python Optimal Transport and other open-source projects, one at a time.",
+  description: "Himanshu Dixit's pull requests to Quarkus, PyTorch Lightning, Flutter, Python Optimal Transport and other open-source projects, one at a time.",
 };
 
 const vars = (v: Record<string, string | number | undefined>) => v as CSSProperties;

@@ -26,7 +26,7 @@ const R_DS = "~/Downloads/DataScience/HimanshuDixitResume.pdf (data science)";
 export const sources: SourceNote[] = [
   // ── Open source ──────────────────────────────────────────────────────────
   {
-    claim: "Open-source pull requests: quarkusio/quarkus #59429 (merged 2026-12-16), #59456 (open); PythonOT/POT #957 (open); Lightning-AI/pytorch-lightning #22375 (open); the issues each fixes; star counts (16k, 2.9k, 31.5k)",
+    claim: "Open-source pull requests: quarkusio/quarkus #59429 (merged 2026-12-16), #59456 (open); PythonOT/POT #957 (open); Lightning-AI/pytorch-lightning #22375 (open); flutter/packages #14101 (open, fixes flutter/flutter #199065); the issues each fixes; star counts (16k, 2.9k, 31.5k, 5.4k)",
     source: "GitHub search API (author:himanshudixit2002 type:pr -user:himanshudixit2002) and each pull request's own description, read 2026-12-18 and 2026-12-20",
     verified: "Statuses, dates, titles and issue numbers taken from GitHub on 2026-12-20; summaries paraphrase each pull request's description. Update content/open-source.ts when a status changes.",
   },

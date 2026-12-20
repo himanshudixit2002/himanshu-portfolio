@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-20 (quarkus 16,042; POT 2,878; pytorch-lightning 31,530). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-20 (quarkus 16,042; POT 2,878; pytorch-lightning 31,530; flutter/packages 5,360). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -39,9 +39,45 @@ export const ossProjects: OssProject[] = [
     stars: "31.5k",
     accent: "#792ee5",
   },
+  {
+    id: "flutter-packages",
+    name: "Flutter Packages",
+    repo: "flutter/packages",
+    description: "Official packages for Flutter, Google's UI toolkit",
+    language: "Dart",
+    stars: "5.4k",
+    accent: "#54c5f8",
+  },
 ];
 
 export const contributions: Contribution[] = [
+  {
+    project: "flutter-packages",
+    number: 14101,
+    title: "[cupertino_ui] Fix CupertinoContextMenu crash when removed mid-press",
+    summary: "Stops CupertinoContextMenu from crashing when it is removed during a long press, and when it has no route above it.",
+    status: "open",
+    opened: "2026-12-20",
+    fixes: 199065,
+    fixesRepo: "flutter/flutter",
+    tags: ["Dart", "Flutter", "Widgets", "Tests"],
+    headline: "Fixed a Flutter context menu crash mid-press",
+    points: [
+      "Removing the menu mid long press, like a list item scrolled away, ran its animation listener on a widget being unmounted, and it threw.",
+      "dispose() now removes that listener first, and a menu with no route above it (in an OverlayEntry) no longer crashes on each press.",
+      "Added three tests (removed at 0ms, at 200ms, and no route) that fail before the fix and pass after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "long press, then the menu is removed" },
+        { kind: "err", text: "Null check operator used on a null value" },
+      ],
+      after: [
+        { kind: "cmd", text: "long press, then the menu is removed" },
+        { kind: "ok", text: "disposed cleanly, no crash" },
+      ],
+    },
+  },
   {
     project: "lightning",
     number: 22375,
@@ -159,7 +195,8 @@ export const projectOf = (c: Contribution): OssProject => {
 };
 
 export const pullHref = (c: Contribution) => `https://github.com/${projectOf(c).repo}/pull/${c.number}` as const;
-export const issueHref = (c: Contribution) => (c.fixes ? (`https://github.com/${projectOf(c).repo}/issues/${c.fixes}` as const) : undefined);
+export const issueHref = (c: Contribution) =>
+  c.fixes ? (`https://github.com/${c.fixesRepo ?? projectOf(c).repo}/issues/${c.fixes}` as const) : undefined;
 export const repoHref = (p: OssProject) => `https://github.com/${p.repo}` as const;
 
 /** Every pull request Himanshu has opened against projects he doesn't own. */

@@ -181,6 +181,8 @@ export type Contribution = {
   merged?: string;
   /** The issue it fixes, if any. */
   fixes?: number;
+  /** owner/name where that issue lives, when it isn't the project's own repo. */
+  fixesRepo?: string;
   /** A few words on what it touched: language, area, tests, docs. */
   tags: string[];
   /** The big line on its card, in plain words; the title is used without it. */
