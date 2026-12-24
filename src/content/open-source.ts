@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-20 (quarkus 16,042; POT 2,878; pytorch-lightning 31,530; flutter/packages 5,360). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,878; pytorch-lightning 31,563; flutter/packages 5,364; netty 35,080; grpc-java 12,089). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -36,7 +36,7 @@ export const ossProjects: OssProject[] = [
     repo: "Lightning-AI/pytorch-lightning",
     description: "Deep learning framework for training PyTorch models",
     language: "Python",
-    stars: "31.5k",
+    stars: "31.6k",
     accent: "#792ee5",
   },
   {
@@ -48,9 +48,163 @@ export const ossProjects: OssProject[] = [
     stars: "5.4k",
     accent: "#54c5f8",
   },
+  {
+    id: "netty",
+    name: "Netty",
+    repo: "netty/netty",
+    description: "Asynchronous network framework for Java",
+    language: "Java",
+    stars: "35.1k",
+    accent: "#a8b8c8",
+  },
+  {
+    id: "grpc-java",
+    name: "gRPC Java",
+    repo: "grpc/grpc-java",
+    description: "The Java implementation of gRPC",
+    language: "Java",
+    stars: "12.1k",
+    accent: "#379c9c",
+  },
 ];
 
 export const contributions: Contribution[] = [
+  {
+    project: "netty",
+    number: 18986,
+    title: "Allow GlobalEventExecutor to recover when starting its thread fails",
+    summary: "Lets Netty's shared GlobalEventExecutor start its thread again after a failed start, so queued tasks run instead of waiting forever.",
+    status: "open",
+    opened: "2026-12-23",
+    fixes: 18972,
+    tags: ["Java", "Threads", "Concurrency", "Tests"],
+    headline: "Fixed a Netty executor that could get stuck",
+    points: [
+      "If GlobalEventExecutor failed to start its thread once, say on an OutOfMemoryError, it never tried again and tasks only queued up.",
+      "A failed start now resets its state and still throws the error, so the next task starts a thread and the queued ones run too.",
+      "Added tests for a failed first start and a failed restart, covering both creating the thread and starting it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "thread start fails once: OutOfMemoryError" },
+        { kind: "cmd", text: "executor.execute(task)" },
+        { kind: "err", text: "queued, never runs" },
+      ],
+      after: [
+        { kind: "cmd", text: "thread start fails once: OutOfMemoryError" },
+        { kind: "cmd", text: "executor.execute(task)" },
+        { kind: "ok", text: "new thread, queued tasks run too" },
+      ],
+    },
+  },
+  {
+    project: "grpc-java",
+    number: 13257,
+    title: "core: Set delegate before closing call on config selection failure",
+    summary: "Stops a call from hanging when config selection fails and an interceptor, like OpenTelemetry's, uses the call inside onClose().",
+    status: "open",
+    opened: "2026-12-22",
+    fixes: 13256,
+    tags: ["Java", "gRPC", "Concurrency", "Tests"],
+    headline: "Fixed a gRPC Java call that could hang",
+    points: [
+      "When config selection failed, onClose() could run before the call was ready, so an interceptor using it hit a NullPointerException.",
+      "The app then never saw onClose() and the call hung. The call's delegate is now set before the close is scheduled.",
+      "Added a test that uses the call inside onClose(). It fails before the fix and passes after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "config selection fails, onClose() calls getAttributes()" },
+        { kind: "err", text: "NullPointerException" },
+        { kind: "err", text: "the call never completes" },
+      ],
+      after: [
+        { kind: "cmd", text: "config selection fails, onClose() calls getAttributes()" },
+        { kind: "ok", text: "the app gets the error status" },
+      ],
+    },
+  },
+  {
+    project: "quarkus",
+    number: 59573,
+    title: "Log client disconnects at debug level when Jackson writes the response",
+    summary: "Stops Quarkus REST from logging an error with a full stack trace when a client disconnects while Jackson writes the response.",
+    status: "open",
+    opened: "2026-12-22",
+    fixes: 59569,
+    tags: ["Java", "REST", "Jackson", "Logging", "Tests"],
+    headline: "Stopped logging client disconnects as errors",
+    points: [
+      "Jackson 3 wraps the stream's IOException, so a client that left mid-response was logged as an ERROR with a full stack trace.",
+      "The REST Jackson writers now rethrow the stream's own IOException, for small and large responses, so it logs at DEBUG again.",
+      "An IOException from the app's own code, like a getter, is still logged as an ERROR. Tests cover both.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "client disconnects mid-response" },
+        { kind: "err", text: "ERROR HTTP Request to /items failed" },
+        { kind: "err", text: "full stack trace in the log" },
+      ],
+      after: [
+        { kind: "cmd", text: "client disconnects mid-response" },
+        { kind: "ok", text: "DEBUG the client likely terminated the connection" },
+      ],
+    },
+  },
+  {
+    project: "quarkus",
+    number: 59557,
+    title: "Fix NPE when reading a REST Client entity after the request context is closed",
+    summary: "Fixes a crash in the Quarkus REST Client when a response is read as its request context closes, and keeps using your ObjectMapper.",
+    status: "open",
+    opened: "2026-12-22",
+    fixes: 59542,
+    tags: ["Java", "REST Client", "Jackson", "Concurrency", "Tests"],
+    headline: "Fixed a race in the Quarkus REST Client",
+    points: [
+      "readEntity could run while another thread closed the request, so a value that passed its null check was null on the next read.",
+      "The value is now read once. If it is already cleared, the same lookup still finds your registered ObjectMapper.",
+      "Added a test that waits for the request to close, then reads the entity. It fails before the fix and passes after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "response.readEntity(User.class)" },
+        { kind: "out", text: "request context closes on another thread" },
+        { kind: "err", text: "NullPointerException" },
+      ],
+      after: [
+        { kind: "cmd", text: "response.readEntity(User.class)" },
+        { kind: "out", text: "request context closes on another thread" },
+        { kind: "ok", text: "entity read with your ObjectMapper" },
+      ],
+    },
+  },
+  {
+    project: "quarkus",
+    number: 59554,
+    title: "Fix dev mode class loader leak from firstRunOnly close tasks",
+    summary: "Stops Quarkus dev mode from keeping one more old class loader in memory on every live reload, by adding its cleanup tasks only once.",
+    status: "open",
+    opened: "2026-12-22",
+    fixes: 59551,
+    tags: ["Java", "Dev mode", "Class loading", "Tests"],
+    headline: "Fixed a memory leak in Quarkus dev mode",
+    points: [
+      "A check was the wrong way round: every live reload added its cleanup tasks again and kept the old class loader until dev mode stopped.",
+      "Those tasks are now added once, on the first start. The REST Client proxy is still closed if a later reload turns it on.",
+      "Added tests for the check across a start and two reloads, and for that proxy. They fail without the fix.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "quarkus dev, then live reloads" },
+        { kind: "err", text: "one more class loader kept per reload" },
+      ],
+      after: [
+        { kind: "cmd", text: "quarkus dev, then live reloads" },
+        { kind: "ok", text: "cleanup added once, nothing piles up" },
+      ],
+    },
+  },
   {
     project: "flutter-packages",
     number: 14101,

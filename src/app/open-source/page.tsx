@@ -22,7 +22,7 @@ import s from "@/components/oss/reel.module.css";
 
 export const metadata: Metadata = {
   title: "Open source",
-  description: "Himanshu Dixit's pull requests to Quarkus, PyTorch Lightning, Flutter, Python Optimal Transport and other open-source projects, one at a time.",
+  description: "Himanshu Dixit's pull requests to Quarkus, Netty, gRPC Java, PyTorch Lightning, Flutter and Python Optimal Transport, one at a time.",
 };
 
 const vars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
@@ -58,7 +58,7 @@ export default function OpenSourcePage() {
             Code that ships upstream.
           </h2>
           <p data-anim className="text-lede mt-4 max-w-xl text-muted-inverse">
-            {stats.pulls} pull requests to projects thousands of developers build on, each with tests and reviewed by the maintainers.
+            {stats.pulls} pull requests to projects thousands of developers build on, each with tests and sent to the maintainers for review.
           </p>
           <dl data-anim className={s.stats}>
             {[

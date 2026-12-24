@@ -36,6 +36,7 @@ export function ReelViewer({ items, children }: { items: ReelItem[]; children: R
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
   const router = useRouter();
 
   const go = useCallback(
@@ -87,6 +88,17 @@ export function ReelViewer({ items, children }: { items: ReelItem[]; children: R
     return () => io.disconnect();
   }, [total]);
 
+  // Keep the current entry in view when the index is taller than the screen.
+  useEffect(() => {
+    const box = rail.current;
+    const entry = box?.querySelector("[aria-current]");
+    if (!box || !entry) return;
+    const view = box.getBoundingClientRect();
+    const { top, bottom } = entry.getBoundingClientRect();
+    if (top < view.top) box.scrollTop += top - view.top - 24;
+    else if (bottom > view.bottom) box.scrollTop += bottom - view.bottom + 24;
+  }, [active]);
+
   // Keep the address on the slide being read, without adding history.
   useEffect(() => {
     const id = items[active]?.id;
@@ -135,7 +147,7 @@ export function ReelViewer({ items, children }: { items: ReelItem[]; children: R
         </Link>
       </header>
 
-      <nav aria-label="Slides" className={s.rail}>
+      <nav ref={rail} aria-label="Slides" className={s.rail}>
         <p className="text-eyebrow text-[#c4a5ff]">Open source</p>
         <ol className={s.index}>
           {items.map((it, i) => (

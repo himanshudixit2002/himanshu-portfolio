@@ -72,8 +72,8 @@ export function OpenSource() {
               Code that ships upstream.
             </h2>
             <p data-reveal className="text-lede mt-5 max-w-xl text-muted-inverse">
-              Fixes and features for open-source projects that thousands of developers build on, each with tests and reviewed by the
-              maintainers.
+              Fixes and features for open-source projects that thousands of developers build on, each with tests and sent to the
+              maintainers for review.
             </p>
           </div>
 
