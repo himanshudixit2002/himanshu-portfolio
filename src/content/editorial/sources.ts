@@ -26,7 +26,7 @@ const R_DS = "~/Downloads/DataScience/HimanshuDixitResume.pdf (data science)";
 export const sources: SourceNote[] = [
   // ── Open source ──────────────────────────────────────────────────────────
   {
-    claim: "Open-source pull requests: quarkusio/quarkus #59429 (merged 2026-12-16), #59456, #59554, #59557 and #59573 (open); netty/netty #18986 (open); grpc/grpc-java #13257 (open); PythonOT/POT #957 (open); Lightning-AI/pytorch-lightning #22375 (open); flutter/packages #14101 (open, fixes flutter/flutter #199065); the issues each fixes; star counts (quarkus 16k, netty 35.1k, grpc-java 12.1k, POT 2.9k, pytorch-lightning 31.6k, flutter/packages 5.4k)",
+    claim: "Open-source pull requests: quarkusio/quarkus #59429 (merged 2026-12-16), #59456, #59554, #59557 and #59573 (open); netty/netty #18986 (merged 2026-12-24); grpc/grpc-java #13257 (open); PythonOT/POT #957 (open); Lightning-AI/pytorch-lightning #22375 (open); flutter/packages #14101 (open, fixes flutter/flutter #199065); the issues each fixes; star counts (quarkus 16k, netty 35.1k, grpc-java 12.1k, POT 2.9k, pytorch-lightning 31.6k, flutter/packages 5.4k)",
     source: "GitHub search API (author:himanshudixit2002 type:pr -user:himanshudixit2002) and each pull request's own description and code, read 2026-12-18, 2026-12-20 and 2026-12-24",
     verified: "Statuses, dates, titles and issue numbers taken from GitHub on 2026-12-24; summaries paraphrase each pull request's description, checked against its diff. Update content/open-source.ts when a status changes.",
   },
