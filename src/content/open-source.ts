@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,878; pytorch-lightning 31,566; flutter/packages 5,364; netty 35,079; grpc-java 12,089; istio 38,636). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,879; pytorch-lightning 31,567; flutter/packages 5,364; netty 35,079; grpc-java 12,089; istio 38,636). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -78,6 +78,34 @@ export const ossProjects: OssProject[] = [
 ];
 
 export const contributions: Contribution[] = [
+  {
+    project: "istio",
+    number: 63590,
+    title: "pilot: remove WorkloadEntry endpoints from Services that no longer select it",
+    summary: "Takes a WorkloadEntry, such as a VM, out of its old Kubernetes Service when its labels change, so traffic no longer goes there.",
+    status: "open",
+    opened: "2026-12-24",
+    fixes: 63589,
+    tags: ["Go", "Kubernetes", "Networking", "Tests"],
+    headline: "Fixed a stale endpoint in Istio after a label change",
+    points: [
+      "When a WorkloadEntry's labels changed, istiod refreshed only the Services matching the new ones, so the old Service kept the endpoint.",
+      "Services that matched the old labels are now refreshed too, each only once. This also covers removing all the labels.",
+      "Added six unit cases, five of which fail without the fix, and a test for the issue's own steps that fails without it too.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "WorkloadEntry label app: v1 becomes app: v2" },
+        { kind: "out", text: "svc-v2 gets the endpoint" },
+        { kind: "err", text: "svc-v1 still has it too" },
+      ],
+      after: [
+        { kind: "cmd", text: "WorkloadEntry label app: v1 becomes app: v2" },
+        { kind: "out", text: "svc-v2 gets the endpoint" },
+        { kind: "ok", text: "svc-v1 drops it" },
+      ],
+    },
+  },
   {
     project: "istio",
     number: 63586,
