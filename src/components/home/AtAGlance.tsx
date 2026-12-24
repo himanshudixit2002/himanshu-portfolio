@@ -230,12 +230,14 @@ export function AtAGlance() {
 function OpenSourcePill() {
   const stats = openSourceStats();
   const projects = contributedProjects();
-  const short = (name: string, repo: string) => (name.length > 12 ? repo.split("/")[1] : name);
+  const short = (name: string, repo: string) => (name.length > 16 ? repo.split("/")[1] : name);
+  // The busiest few: more would squeeze the counts onto a second line on phones. Every project is named beside them.
+  const marks = projects.slice(0, 4);
   return (
     <ReelLink className={`hero-rise group ${s.oss}`} style={rise(5)}>
       <span className={s.ossHead}>
         <span aria-hidden="true" className="flex flex-none -space-x-1.5">
-          {projects.map((p) => (
+          {marks.map((p) => (
             <span
               key={p.id}
               className="grid size-7 place-items-center rounded-lg text-xs font-bold ring-2 ring-ink"

@@ -296,6 +296,16 @@
   background: color-mix(in oklab, var(--accent) 12%, rgb(255 255 255 / 0.04));
 }
 
+/* Smaller on the cover on phones, so every project and the swipe hint fit one screen. */
+@media (max-width: 39.99rem) {
+  .cover .chip {
+    gap: 0.35rem;
+    min-height: 1.9rem;
+    padding: 0 0.65rem;
+    font-size: 0.8125rem;
+  }
+}
+
 .chipDot {
   width: 0.5rem;
   height: 0.5rem;
