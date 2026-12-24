@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,878; pytorch-lightning 31,563; flutter/packages 5,364; netty 35,080; grpc-java 12,089). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,878; pytorch-lightning 31,566; flutter/packages 5,364; netty 35,079; grpc-java 12,089; istio 38,636). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -66,9 +66,46 @@ export const ossProjects: OssProject[] = [
     stars: "12.1k",
     accent: "#379c9c",
   },
+  {
+    id: "istio",
+    name: "Istio",
+    repo: "istio/istio",
+    description: "Service mesh for Kubernetes, a CNCF project",
+    language: "Go",
+    stars: "38.6k",
+    accent: "#466bb0",
+  },
 ];
 
 export const contributions: Contribution[] = [
+  {
+    project: "istio",
+    number: 63586,
+    title: "inject: resolve named prometheus.io/port annotations",
+    summary: "Lets Istio's sidecar injector accept pods whose prometheus.io/port annotation holds a port name, which it had rejected since 1.31.",
+    status: "open",
+    opened: "2026-12-24",
+    fixes: 63583,
+    tags: ["Go", "Kubernetes", "Prometheus", "Tests"],
+    headline: "Fixed Istio rejecting pods with a named metrics port",
+    points: [
+      "Since 1.31, a pod with a port name like http-metrics in prometheus.io/port was denied, so a workload could stay down after an upgrade.",
+      "The name is now looked up in the pod's container ports. With no match, the pod is still created and serves only the proxy metrics.",
+      "Added 14 unit cases and a golden file for the webhook and istioctl. The named-port ones fail before the fix and pass after it.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: 'prometheus.io/port: "http-metrics"' },
+        { kind: "err", text: 'denied: invalid port "http-metrics"' },
+        { kind: "err", text: "the pod is never created" },
+      ],
+      after: [
+        { kind: "cmd", text: 'prometheus.io/port: "http-metrics"' },
+        { kind: "out", text: "http-metrics is container port 3100" },
+        { kind: "ok", text: "pod created, metrics merged" },
+      ],
+    },
+  },
   {
     project: "netty",
     number: 18986,
