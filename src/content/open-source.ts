@@ -10,7 +10,7 @@ import type { Contribution, OssProject } from "./types";
  * tests/unit/open-source.test.ts checks them.
  */
 
-/** Star counts were read from GitHub on 2026-12-24 (quarkus 16,059; POT 2,879; pytorch-lightning 31,567; flutter/packages 5,364; netty 35,079; grpc-java 12,089; istio 38,636). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-29 (home-assistant 93,437; storybook 92,123; tidb 40,909; istio 38,652; netty 35,078; pytorch-lightning 31,567; quarkus 16,071; grpc-java 12,088; flutter/packages 5,366; POT 2,880). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -18,7 +18,7 @@ export const ossProjects: OssProject[] = [
     repo: "quarkusio/quarkus",
     description: "Kubernetes-native Java framework from Red Hat",
     language: "Java",
-    stars: "16k",
+    stars: "16.1k",
     accent: "#4695eb",
   },
   {
@@ -72,12 +72,121 @@ export const ossProjects: OssProject[] = [
     repo: "istio/istio",
     description: "Service mesh for Kubernetes, a CNCF project",
     language: "Go",
-    stars: "38.6k",
+    stars: "38.7k",
     accent: "#466bb0",
+  },
+  {
+    id: "home-assistant",
+    name: "Home Assistant",
+    repo: "home-assistant/core",
+    description: "Open-source home automation that runs locally",
+    language: "Python",
+    stars: "93.4k",
+    accent: "#18bcf2",
+  },
+  {
+    id: "storybook",
+    name: "Storybook",
+    repo: "storybookjs/storybook",
+    description: "Workshop for building and testing UI components",
+    language: "TypeScript",
+    stars: "92.1k",
+    accent: "#ff4785",
+  },
+  {
+    id: "tidb",
+    name: "TiDB",
+    repo: "pingcap/tidb",
+    description: "Distributed SQL database, compatible with MySQL",
+    language: "Go",
+    stars: "40.9k",
+    accent: "#f2483f",
   },
 ];
 
 export const contributions: Contribution[] = [
+  {
+    project: "tidb",
+    number: 75655,
+    title: "dumpformat, lightning: fix rows lost after an empty Parquet row group",
+    summary: "Stops TiDB's IMPORT INTO and Lightning from silently losing rows when a Parquet file has an empty row group in it.",
+    status: "open",
+    opened: "2026-12-28",
+    fixes: 75590,
+    tags: ["Go", "Databases", "Parquet", "Tests"],
+    headline: "Fixed silent data loss in TiDB's Parquet imports",
+    points: [
+      "An empty row group, like pyarrow writes for an empty batch, was read as the end of the file, so all later rows were lost without an error.",
+      "Empty row groups are now skipped before any data is read. Lightning also no longer panics on files with no rows or only NULLs.",
+      "Added tests for empty row groups at the start, middle and end in all three read modes, and for files with no data.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "tidb-lightning imports a file with 8,000 rows" },
+        { kind: "err", text: "2,000 rows arrive" },
+        { kind: "err", text: "the import still reports success" },
+      ],
+      after: [
+        { kind: "cmd", text: "tidb-lightning imports a file with 8,000 rows" },
+        { kind: "ok", text: "all 8,000 rows arrive" },
+      ],
+    },
+  },
+  {
+    project: "storybook",
+    number: 38522,
+    title: "CSF: Read object spreads when indexing stories",
+    summary: "Lets Storybook's index read titles, tags and story filters that come from a shared object, which it used to ignore with no warning.",
+    status: "open",
+    opened: "2026-12-28",
+    fixes: 38491,
+    tags: ["TypeScript", "Static analysis", "Vitest", "Tests"],
+    headline: "Made Storybook's index read shared story settings",
+    points: [
+      "A title, id or tags spread in from a shared object was ignored, so stories got the wrong title or went missing from tag filters.",
+      "Spreads of objects in the same file are now read, and the last write wins, as at runtime. One it can't read logs a warning.",
+      "The Vitest plugin picks its tests from the same data, so its tag filters see spreads too. Added 16 unit tests.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: 'const shared = { tags: ["critical"] }' },
+        { kind: "cmd", text: "export const Primary = { ...shared }" },
+        { kind: "err", text: "Primary is indexed without its tag" },
+      ],
+      after: [
+        { kind: "cmd", text: 'const shared = { tags: ["critical"] }' },
+        { kind: "cmd", text: "export const Primary = { ...shared }" },
+        { kind: "ok", text: "Primary is indexed as critical" },
+      ],
+    },
+  },
+  {
+    project: "home-assistant",
+    number: 199940,
+    title: "Fix backup dropping SQLite's locks on open databases",
+    summary: "Keeps Home Assistant's history working after a backup, by writing the archive in a separate process so SQLite keeps its locks.",
+    status: "open",
+    opened: "2026-12-26",
+    fixes: 199935,
+    tags: ["Python", "SQLite", "Backups", "Concurrency", "Tests"],
+    headline: "Stopped Home Assistant backups from breaking history",
+    points: [
+      "The backup opened and closed the live database inside Home Assistant. That drops SQLite's locks, so an older SQLite could break history.",
+      "A separate process now writes the archive, so the locks stay. An unfinished archive never gets the name of a backup.",
+      "Tests check that the locks survive a backup and that the database in it can be read. 363 backups in a row kept every lock.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "back up, then an older SQLite opens the database" },
+        { kind: "err", text: "history: disk I/O error" },
+        { kind: "err", text: "broken until a restart" },
+      ],
+      after: [
+        { kind: "cmd", text: "back up, then an older SQLite opens the database" },
+        { kind: "ok", text: "locks kept, history keeps working" },
+      ],
+    },
+  },
   {
     project: "istio",
     number: 63590,
@@ -111,15 +220,16 @@ export const contributions: Contribution[] = [
     number: 63586,
     title: "inject: resolve named prometheus.io/port annotations",
     summary: "Lets Istio's sidecar injector accept pods whose prometheus.io/port annotation holds a port name, which it had rejected since 1.31.",
-    status: "open",
+    status: "merged",
     opened: "2026-12-24",
+    merged: "2026-12-29",
     fixes: 63583,
     tags: ["Go", "Kubernetes", "Prometheus", "Tests"],
     headline: "Fixed Istio rejecting pods with a named metrics port",
     points: [
       "Since 1.31, a pod with a port name like http-metrics in prometheus.io/port was denied, so a workload could stay down after an upgrade.",
       "The name is now looked up in the pod's container ports. With no match, the pod is still created and serves only the proxy metrics.",
-      "Added 14 unit cases and a golden file for the webhook and istioctl. The named-port ones fail before the fix and pass after it.",
+      "Added 11 unit cases. The named-port ones fail before the fix and pass after it.",
     ],
     showcase: {
       before: [
