@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { ShowMore } from "@/components/home/ShowMore";
 import {
   allPullsHref,
-  contributedProjects,
   contributions,
   issueHref,
+  mergedProjects,
   openSourceStats,
   orderedContributions,
   ossProjects,
   pullHref,
+  reviewingProjects,
 } from "@/content/open-source";
 import type { Contribution } from "@/content/types";
 import { isValidHref, validateContributions } from "@/lib/validate-content";
@@ -53,7 +54,54 @@ describe("open-source contributions", () => {
     const stats = openSourceStats();
     expect(stats.pulls).toBe(contributions.length);
     expect(stats.merged + stats.open).toBeLessThanOrEqual(stats.pulls);
-    expect(stats.projects).toBe(contributedProjects().length);
+    expect(stats.mergedProjects).toBe(mergedProjects().length);
+  });
+});
+
+describe("the star total counts merged work only", () => {
+  const merged = (project: string, number: number) => pr({ project, number, status: "merged", opened: "2026-12-01", merged: "2026-12-02" });
+  const open = (project: string, number: number) => pr({ project, number, status: "open", merged: undefined });
+  const closed = (project: string, number: number) => pr({ project, number, status: "closed", merged: undefined });
+  const starsOf = (...ids: string[]) =>
+    ids.reduce((sum, id) => sum + Math.round(parseFloat(ossProjects.find((p) => p.id === id)!.stars) * 1000), 0);
+  const total = (stars: number) => `${Math.floor(stars / 1000)}k+`;
+
+  it("adds the stars of a project that merged a pull request", () => {
+    const stats = openSourceStats([merged("quarkus", 1), merged("netty", 2)]);
+    expect(stats).toMatchObject({ merged: 2, open: 0, mergedProjects: 2, stars: total(starsOf("quarkus", "netty")) });
+  });
+
+  it("adds nothing for a pull request in review", () => {
+    const before = openSourceStats([merged("quarkus", 1)]);
+    const after = openSourceStats([merged("quarkus", 1), open("home-assistant", 2), open("quarkus", 3)]);
+    expect(after.stars).toBe(before.stars);
+    expect(after).toMatchObject({ merged: 1, open: 2, mergedProjects: 1 });
+  });
+
+  it("adds nothing for a closed pull request", () => {
+    const stats = openSourceStats([merged("quarkus", 1), closed("home-assistant", 2)]);
+    expect(stats).toMatchObject({ merged: 1, open: 0, mergedProjects: 1, stars: total(starsOf("quarkus")) });
+  });
+
+  it("counts a project once, however many pull requests it has", () => {
+    const many = Array.from({ length: 100 }, (_, i) => open("home-assistant", 100 + i));
+    const stats = openSourceStats([merged("quarkus", 1), merged("quarkus", 2), merged("quarkus", 3), ...many]);
+    expect(stats).toMatchObject({ merged: 3, open: 100, mergedProjects: 1, stars: total(starsOf("quarkus")) });
+  });
+
+  it("is zero until something is merged", () => {
+    expect(openSourceStats([open("istio", 1), closed("netty", 2)])).toMatchObject({ merged: 0, mergedProjects: 0, stars: "0" });
+  });
+
+  it("never reads higher than the real sum", () => {
+    const shown = parseInt(openSourceStats().stars, 10) * 1000;
+    expect(shown).toBeLessThanOrEqual(starsOf(...mergedProjects().map((p) => p.id)));
+  });
+
+  it("keeps merged projects apart from those still reviewing", () => {
+    const list = [merged("istio", 1), open("istio", 2), open("tidb", 3), open("tidb", 4), closed("pot", 5)];
+    expect(mergedProjects(list).map((p) => p.id)).toEqual(["istio"]);
+    expect(reviewingProjects(list).map((p) => p.id)).toEqual(["tidb"]);
   });
 });
 

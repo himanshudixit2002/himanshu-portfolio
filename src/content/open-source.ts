@@ -8,9 +8,16 @@ import type { Contribution, OssProject } from "./types";
  * optional and make its card richer. Everything else (the counts, the
  * order, the links) is worked out from these two lists, and
  * tests/unit/open-source.test.ts checks them.
+ *
+ * How the star total is counted: it adds up only the projects that have
+ * merged a pull request, each project once however many were merged there.
+ * Pull requests in review or closed add nothing, so opening more of them
+ * can't raise it. The site also shows a star count only beside merged work.
+ * The banner on the GitHub profile (himanshudixit2002/himanshudixit2002,
+ * assets/header.svg) has the same totals typed in: change both together.
  */
 
-/** Star counts were read from GitHub on 2026-12-29 (home-assistant 93,437; storybook 92,123; tidb 40,909; istio 38,652; netty 35,078; pytorch-lightning 31,567; quarkus 16,071; grpc-java 12,088; flutter/packages 5,366; POT 2,880). Update them when adding a pull request. */
+/** Star counts were read from GitHub on 2026-12-31 (home-assistant 93,473; storybook 92,117; tidb 40,900; istio 38,642; netty 35,078; pytorch-lightning 31,562; quarkus 16,060; grpc-java 12,088; flutter/packages 5,364; POT 2,881). Update them when adding a pull request. */
 export const ossProjects: OssProject[] = [
   {
     id: "quarkus",
@@ -72,7 +79,7 @@ export const ossProjects: OssProject[] = [
     repo: "istio/istio",
     description: "Service mesh for Kubernetes, a CNCF project",
     language: "Go",
-    stars: "38.7k",
+    stars: "38.6k",
     accent: "#466bb0",
   },
   {
@@ -81,7 +88,7 @@ export const ossProjects: OssProject[] = [
     repo: "home-assistant/core",
     description: "Open-source home automation that runs locally",
     language: "Python",
-    stars: "93.4k",
+    stars: "93.5k",
     accent: "#18bcf2",
   },
   {
@@ -543,20 +550,30 @@ export function orderedContributions(list: readonly Contribution[] = contributio
 /** "16k" → 16000, "2.9k" → 2900. */
 const starCount = (stars: string) => Math.round(parseFloat(stars) * (/k$/i.test(stars) ? 1000 : 1));
 
+/** Projects with a pull request of this status, the one with the most first. */
+function projectsWith(status: Contribution["status"], list: readonly Contribution[]): OssProject[] {
+  const count = (p: OssProject) => list.filter((c) => c.project === p.id && c.status === status).length;
+  return ossProjects.filter((p) => count(p) > 0).sort((a, b) => count(b) - count(a) || starCount(b.stars) - starCount(a.stars));
+}
+
+/** Projects that have merged at least one of his pull requests, each once. */
+export const mergedProjects = (list: readonly Contribution[] = contributions): OssProject[] => projectsWith("merged", list);
+
+/** Projects where a pull request is in review and none is merged yet. */
+export function reviewingProjects(list: readonly Contribution[] = contributions): OssProject[] {
+  const merged = new Set(mergedProjects(list).map((p) => p.id));
+  return projectsWith("open", list).filter((p) => !merged.has(p.id));
+}
+
+/** The counts on the page. `stars` covers merged projects only and is rounded down: 89,800 reads "89k+". */
 export function openSourceStats(list: readonly Contribution[] = contributions) {
-  const projectIds = new Set(list.map((c) => c.project));
-  const stars = ossProjects.filter((p) => projectIds.has(p.id)).reduce((sum, p) => sum + starCount(p.stars), 0);
+  const projects = mergedProjects(list);
+  const stars = projects.reduce((sum, p) => sum + starCount(p.stars), 0);
   return {
     pulls: list.length,
     merged: list.filter((c) => c.status === "merged").length,
     open: list.filter((c) => c.status === "open").length,
-    projects: projectIds.size,
-    stars: stars >= 1000 ? `${(stars / 1000).toFixed(stars >= 10000 ? 0 : 1)}k` : String(stars),
+    mergedProjects: projects.length,
+    stars: stars >= 1000 ? `${Math.floor(stars / 1000)}k+` : String(stars),
   };
-}
-
-/** Projects with at least one contribution, the busiest first. */
-export function contributedProjects(list: readonly Contribution[] = contributions): OssProject[] {
-  const count = (p: OssProject) => list.filter((c) => c.project === p.id).length;
-  return ossProjects.filter((p) => count(p) > 0).sort((a, b) => count(b) - count(a));
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { achievements, certifications, cleartrip, education } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { complianceWatch as main } from "@/content/projects";
-import { contributedProjects, openSourceStats } from "@/content/open-source";
+import { mergedProjects, openSourceStats, reviewingProjects } from "@/content/open-source";
 import { formatPeriod } from "@/lib/format";
 import { Hint } from "@/components/explore/Hint";
 import { Portrait } from "@/components/identity/Portrait";
@@ -223,16 +223,18 @@ export function AtAGlance() {
 }
 
 /**
- * The open-source proof, right under the intro: the projects' marks, where
- * the work went, and how much of it is merged. Worked out from
- * content/open-source.ts, so it stays true as pull requests are added.
+ * The open-source proof, right under the intro: how much is merged and how
+ * much is in review, then the projects in those same two groups. Only the
+ * merged ones show their stars. Worked out from content/open-source.ts, so
+ * it stays true as pull requests are added and merged.
  */
 function OpenSourcePill() {
   const stats = openSourceStats();
-  const projects = contributedProjects();
+  const merged = mergedProjects();
+  const reviewing = reviewingProjects();
   const short = (name: string, repo: string) => (name.length > 16 ? repo.split("/")[1] : name);
-  // The busiest few: more would squeeze the counts onto a second line on phones. Every project is named beside them.
-  const marks = projects.slice(0, 4);
+  // The first few: more would squeeze the counts onto a second line on phones. Every project is named beside them.
+  const marks = (merged.length ? merged : reviewing).slice(0, 4);
   return (
     <ReelLink className={`hero-rise group ${s.oss}`} style={rise(5)}>
       <span className={s.ossHead}>
@@ -260,17 +262,33 @@ function OpenSourcePill() {
         </span>
       </span>
       <span className={s.ossRepos}>
-        {projects.map((p, k) => (
-          <span key={p.id} className={s.ossRepo} style={{ "--accent": p.accent, "--k": k } as CSSProperties}>
-            <span aria-hidden="true" className={s.ossDot} />
-            <span className="font-medium text-fg-inverse">{short(p.name, p.repo)}</span>
-            <Star className={`size-3.5 flex-none ${s.ossStar}`} />
-            <span className="font-mono text-xs tabular-nums text-muted-inverse">
-              {p.stars}
-              <span className="sr-only"> stars on GitHub</span>
-            </span>
+        {merged.length > 0 && (
+          <span className={s.ossGroup}>
+            <span className={s.ossLabel}>Merged into</span>
+            {merged.map((p, k) => (
+              <span key={p.id} className={s.ossRepo} style={{ "--accent": p.accent, "--k": k } as CSSProperties}>
+                <span aria-hidden="true" className={s.ossDot} />
+                <span className="font-medium text-fg-inverse">{short(p.name, p.repo)}</span>
+                <Star className={`size-3.5 flex-none ${s.ossStar}`} />
+                <span className="font-mono text-xs tabular-nums text-muted-inverse">
+                  {p.stars}
+                  <span className="sr-only"> stars on GitHub</span>
+                </span>
+              </span>
+            ))}
           </span>
-        ))}
+        )}
+        {reviewing.length > 0 && (
+          <span className={s.ossGroup}>
+            <span className={s.ossLabel}>In review at</span>
+            {reviewing.map((p) => (
+              <span key={p.id} className={s.ossRepo} data-status="open" style={{ "--accent": p.accent } as CSSProperties}>
+                <span aria-hidden="true" className={s.ossDot} />
+                {short(p.name, p.repo)}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
     </ReelLink>
   );

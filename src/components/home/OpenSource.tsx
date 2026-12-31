@@ -1,15 +1,16 @@
 import type { CSSProperties } from "react";
 import {
   allPullsHref,
-  contributedProjects,
   issueHref,
+  mergedProjects,
   openSourceStats,
   orderedContributions,
   projectOf,
   pullHref,
   repoHref,
+  reviewingProjects,
 } from "@/content/open-source";
-import type { Contribution, ShowcaseLine } from "@/content/types";
+import type { Contribution, OssProject, ShowcaseLine } from "@/content/types";
 import { formatDay } from "@/lib/format";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, GitMerge, GitPullRequest, Play, Star } from "@/components/ui/icons";
 import { ReelLink } from "@/components/oss/ReelViewer";
@@ -29,8 +30,10 @@ export const STATUS = {
 } as const;
 
 /**
- * Open-source work, straight after the first screen. The counts and the
- * projects up top, then one big card per pull request: a plain headline,
+ * Open-source work, straight after the first screen. The counts up top,
+ * with stars only from projects that merged a pull request; the projects,
+ * merged ones apart from those still reviewing; then one big card per pull
+ * request: a plain headline,
  * what was done, and a small before-and-after drawn like a terminal. Three
  * show at first and "Show more" opens three at a time, so twenty pull
  * requests stay one tidy section rather than an endless scroll. On phones
@@ -42,14 +45,12 @@ export const STATUS = {
  */
 export function OpenSource() {
   const stats = openSourceStats();
-  const projects = contributedProjects();
   const list = orderedContributions();
 
   const figures: { value: string; label: string; star?: boolean }[] = [
     { value: String(stats.merged), label: stats.merged === 1 ? "Pull request merged" : "Pull requests merged" },
-    { value: String(stats.open), label: "In review now" },
-    { value: String(stats.projects), label: stats.projects === 1 ? "Project" : "Projects" },
-    { value: stats.stars, label: "GitHub stars on those projects", star: true },
+    { value: String(stats.open), label: "In review, not merged yet" },
+    { value: stats.stars, label: `GitHub stars, only from ${mergedPhrase(stats.mergedProjects)}`, star: true },
   ];
 
   return (
@@ -79,7 +80,7 @@ export function OpenSource() {
 
           <dl data-reveal className={s.figures}>
             {figures.map((f) => (
-              <div key={f.label} className={s.figure}>
+              <div key={f.label} className={s.figure} data-wide={f.star ? "" : undefined}>
                 <dt className="text-xs leading-snug text-dim-inverse">{f.label}</dt>
                 <dd className="order-first inline-flex items-center gap-2 text-display text-[clamp(1.875rem,4vw,2.75rem)] tabular-nums">
                   {f.star && <Star className={`size-[0.7em] flex-none ${s.goldStar}`} />}
@@ -90,28 +91,8 @@ export function OpenSource() {
           </dl>
         </header>
 
-        <ul data-reveal className={s.projects} aria-label="Projects contributed to">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={`group ${s.project}`} style={vars({ "--accent": p.accent })}>
-                <span aria-hidden="true" className={s.mark}>
-                  {p.name.charAt(0)}
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-fg-inverse">{p.name}</span>
-                  <span className="block font-mono text-xs text-dim-inverse">{p.language}</span>
-                </span>
-                <span className={s.stars}>
-                  <Star className={`size-3.5 ${s.goldStar}`} />
-                  {p.stars}
-                  <span className="sr-only"> stars on GitHub</span>
-                </span>
-                <ArrowUpRight className={`size-4 flex-none text-dim-inverse ${s.nudge}`} />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Projects id="oss-merged" status="merged" title="Merged into" projects={mergedProjects()} />
+        <Projects id="oss-reviewing" status="open" title="In review at" projects={reviewingProjects()} />
 
         <div data-reveal className="mt-6">
           <ReelLink className={`group ${s.watch}`}>
@@ -148,6 +129,47 @@ export function OpenSource() {
   );
 }
 
+/** "the 3 projects that merged them", for the star total's label. */
+export const mergedPhrase = (projects: number) => (projects === 1 ? "the project that merged it" : `the ${projects} projects that merged them`);
+
+/** One group of project links. Only merged ones carry their star count, so a star here always means merged work. */
+function Projects({ id, status, title, projects }: { id: string; status: "merged" | "open"; title: string; projects: OssProject[] }) {
+  const { Icon } = STATUS[status];
+  if (projects.length === 0) return null;
+  return (
+    <div data-reveal className={s.group} data-status={status}>
+      <p id={id} className={s.groupTitle}>
+        <Icon className="size-4" />
+        {title}
+      </p>
+      <ul className={s.projects} aria-labelledby={id}>
+        {projects.map((p) => (
+          <li key={p.id}>
+            <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={`group ${s.project}`} style={vars({ "--accent": p.accent })}>
+              <span aria-hidden="true" className={s.mark}>
+                {p.name.charAt(0)}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-fg-inverse">{p.name}</span>
+                <span className="block font-mono text-xs text-dim-inverse">{p.language}</span>
+              </span>
+              {status === "merged" && (
+                <span className={s.stars}>
+                  <Star className={`size-3.5 ${s.goldStar}`} />
+                  {p.stars}
+                  <span className="sr-only"> stars on GitHub</span>
+                </span>
+              )}
+              <ArrowUpRight className={`size-4 flex-none text-dim-inverse ${s.nudge}`} />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number }) {
   const project = projectOf(c);
   const { label, Icon } = STATUS[c.status];
@@ -174,12 +196,16 @@ function Spotlight({ c, i, total }: { c: Contribution; i: number; total: number 
             <span className="block truncate text-sm font-semibold text-fg-inverse">{project.name}</span>
             <span className="flex items-center gap-1.5 font-mono text-xs text-dim-inverse">
               <span className="truncate">{project.repo}</span>
-              <span aria-hidden="true">·</span>
-              <Star className={`size-3 flex-none ${s.goldStar}`} />
-              <span className="flex-none">
-                {project.stars}
-                <span className="sr-only"> stars</span>
-              </span>
+              {c.status === "merged" && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <Star className={`size-3 flex-none ${s.goldStar}`} />
+                  <span className="flex-none">
+                    {project.stars}
+                    <span className="sr-only"> stars</span>
+                  </span>
+                </>
+              )}
             </span>
           </span>
           <span className="sr-only"> (opens in a new tab)</span>

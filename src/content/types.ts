@@ -159,7 +159,7 @@ export type OssProject = {
   repo: string;
   description: string;
   language: string;
-  /** Rounded star count as shown on GitHub, e.g. "16k". */
+  /** Rounded star count as shown on GitHub, e.g. "16k". Shown, and counted in the total, only once a pull request is merged there. */
   stars: string;
   /** Hex colour from the project's own brand. */
   accent: string;

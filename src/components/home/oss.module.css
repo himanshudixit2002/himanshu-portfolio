@@ -39,9 +39,18 @@
   gap: 0.75rem;
 }
 
+/* The star total says whose stars it counts, so it gets a full row. */
+.figure[data-wide] {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .figures {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .figure[data-wide] {
+    grid-column: auto;
   }
 }
 
@@ -61,11 +70,32 @@
   color: transparent;
 }
 
+.group {
+  margin-top: 2rem;
+}
+
+.group + .group {
+  margin-top: 1.5rem;
+}
+
+.groupTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted-inverse);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.group[data-status="merged"] .groupTitle {
+  color: #c4a5ff;
+}
+
 .projects {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 0.75rem;
 }
 
 .projects > li {

@@ -109,9 +109,10 @@
 }
 
 /* ── The open-source line in the hero ─────────────────────────────────────
- * One link to #open-source: who, how many merged, then a chip per project
- * with its GitHub stars. Phones put the chips on their own row; from 640px
- * they sit beside the text after a hairline. */
+ * One link to #open-source: who, how many merged, then a chip per project,
+ * the merged ones (with their GitHub stars) above those still in review.
+ * Phones put the chips on their own rows; from 640px they sit beside the
+ * text after a hairline. */
 
 .oss {
   display: flex;
@@ -186,8 +187,9 @@
 .ossRepos {
   display: flex;
   flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
   padding-top: 0.6rem;
   border-top: 1px solid rgb(163 113 247 / 0.2);
 }
@@ -202,11 +204,25 @@
   }
 
   .ossRepos {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     padding: 0 0 0 1rem;
     border-top: 0;
     border-left: 1px solid rgb(163 113 247 / 0.25);
   }
+}
+
+.ossGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ossLabel {
+  flex: 1 0 100%;
+  color: var(--color-dim-inverse);
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .ossRepo {
@@ -219,6 +235,12 @@
   background: rgb(255 255 255 / 0.05);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent);
   font-size: 0.8125rem;
+}
+
+/* Still in review: quieter, and no stars. */
+.ossRepo[data-status="open"] {
+  background: none;
+  color: var(--color-muted-inverse);
 }
 
 .ossDot {

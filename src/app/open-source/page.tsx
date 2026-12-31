@@ -3,37 +3,43 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   allPullsHref,
-  contributedProjects,
   issueHref,
+  mergedProjects,
   openSourceStats,
   orderedContributions,
   projectOf,
   pullHref,
   repoHref,
+  reviewingProjects,
 } from "@/content/open-source";
 import { profile } from "@/content/profile";
-import type { Contribution } from "@/content/types";
+import type { Contribution, OssProject } from "@/content/types";
 import { formatDay } from "@/lib/format";
-import { STATUS, Terminal } from "@/components/home/OpenSource";
+import { mergedPhrase, STATUS, Terminal } from "@/components/home/OpenSource";
 import { ReelViewer, type ReelItem } from "@/components/oss/ReelViewer";
 import { ArrowDown, ArrowUpRight, Check, GitMerge, Star } from "@/components/ui/icons";
 import oss from "@/components/home/oss.module.css";
 import s from "@/components/oss/reel.module.css";
 
+const names = (projects: OssProject[]) => new Intl.ListFormat("en-GB").format(projects.map((p) => p.name));
+
 export const metadata: Metadata = {
   title: "Open source",
-  description: "Himanshu Dixit's pull requests to Istio, Netty, Quarkus, Home Assistant, Storybook, TiDB, gRPC Java, PyTorch Lightning, Flutter and Python Optimal Transport, one at a time.",
+  description: `Himanshu Dixit's open-source pull requests: merged into ${names(mergedProjects())}, and in review at ${names(reviewingProjects())}.`,
 };
 
 const vars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
 export default function OpenSourcePage() {
   const stats = openSourceStats();
-  const projects = contributedProjects();
   const list = orderedContributions();
+  const groups = [
+    { title: "Merged into", merged: true, projects: mergedProjects() },
+    { title: "In review at", merged: false, projects: reviewingProjects() },
+  ].filter((g) => g.projects.length > 0);
 
   const items: ReelItem[] = [
-    { id: "overview", label: "Overview", sub: `${stats.pulls} pull requests · ${stats.projects} projects`, accent: "#a371f7" },
+    { id: "overview", label: "Overview", sub: `${stats.merged} merged · ${stats.open} in review`, accent: "#a371f7" },
     ...list.map((c) => ({
       id: `pr-${c.project}-${c.number}`,
       label: c.headline ?? c.title,
@@ -58,39 +64,48 @@ export default function OpenSourcePage() {
             Code that ships upstream.
           </h2>
           <p data-anim className="text-lede mt-4 max-w-xl text-muted-inverse">
-            {stats.pulls} pull requests to projects thousands of developers build on, each with tests and sent to the maintainers for review.
+            {stats.merged} pull {stats.merged === 1 ? "request" : "requests"} merged and {stats.open} more in review, each with tests.
           </p>
           <dl data-anim className={s.stats}>
             {[
               [String(stats.merged), "merged"],
-              [String(stats.open), "in review"],
-              [String(stats.projects), stats.projects === 1 ? "project" : "projects"],
-              [stats.stars, "stars"],
+              [String(stats.open), "in review, not merged yet"],
+              [stats.stars, `stars, only from ${mergedPhrase(stats.mergedProjects)}`],
             ].map(([value, label]) => (
               <div key={label}>
                 <dt className="sr-only">{label}</dt>
                 <dd>
                   <span className="block text-display text-[clamp(1.75rem,6vw,3rem)] tabular-nums">{value}</span>
-                  <span aria-hidden="true" className="text-xs text-dim-inverse">
+                  <span aria-hidden="true" className="mt-1 block text-xs leading-snug text-dim-inverse">
                     {label}
                   </span>
                 </dd>
               </div>
             ))}
           </dl>
-          <ul data-anim className="mt-6 flex flex-wrap gap-2" aria-label="Projects">
-            {projects.map((p) => (
-              <li key={p.id}>
-                <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={s.chip} style={vars({ "--accent": p.accent })}>
-                  <span aria-hidden="true" className={s.chipDot} />
-                  {p.name}
-                  <Star className={`size-3.5 ${oss.goldStar}`} />
-                  <span className="font-mono text-xs text-muted-inverse">{p.stars}</span>
-                  <span className="sr-only"> stars (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {groups.map((g) => (
+            <div key={g.title} data-anim className={s.group}>
+              <p className="text-xs text-dim-inverse">{g.title}</p>
+              <ul className="mt-2 flex flex-wrap gap-2" aria-label={g.title}>
+                {g.projects.map((p) => (
+                  <li key={p.id}>
+                    <a href={repoHref(p)} target="_blank" rel="noopener noreferrer" className={s.chip} style={vars({ "--accent": p.accent })}>
+                      <span aria-hidden="true" className={s.chipDot} />
+                      {p.name}
+                      {g.merged && (
+                        <>
+                          <Star className={`size-3.5 ${oss.goldStar}`} />
+                          <span className="font-mono text-xs text-muted-inverse">{p.stars}</span>
+                          <span className="sr-only"> stars</span>
+                        </>
+                      )}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <p data-anim className={s.hint}>
             <span className={s.hintIcon}>
               <ArrowDown className="size-4" />
@@ -152,9 +167,14 @@ function PullSlide({ c, n }: { c: Contribution; n: number }) {
           <a href={repoHref(project)} target="_blank" rel="noopener noreferrer" className={s.chip}>
             <span aria-hidden="true" className={s.chipDot} />
             {project.name}
-            <Star className={`size-3.5 ${oss.goldStar}`} />
-            <span className="font-mono text-xs text-muted-inverse">{project.stars}</span>
-            <span className="sr-only"> stars (opens in a new tab)</span>
+            {c.status === "merged" && (
+              <>
+                <Star className={`size-3.5 ${oss.goldStar}`} />
+                <span className="font-mono text-xs text-muted-inverse">{project.stars}</span>
+                <span className="sr-only"> stars</span>
+              </>
+            )}
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <span className={s.badge} data-status={c.status}>
             <Icon className="size-3.5" />
