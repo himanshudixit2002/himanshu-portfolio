@@ -113,6 +113,33 @@ export const ossProjects: OssProject[] = [
 
 export const contributions: Contribution[] = [
   {
+    project: "home-assistant",
+    number: 200774,
+    title: "Convert the step of a number when its unit is changed",
+    summary: "Converts a number's step along with its unit in Home Assistant, so its slider still works after you change the unit.",
+    status: "open",
+    opened: "2026-12-30",
+    fixes: 200754,
+    tags: ["Python", "Smart home", "Unit conversion", "Tests"],
+    headline: "Fixed Home Assistant sliders stuck after a unit change",
+    points: [
+      "Changing a number's unit converted its value, min and max but not its step, so 0 to 22 kWh kept a step of 1000 and offered only 0.",
+      "The step is now converted too, and the value keeps enough decimals to show each step. Temperatures keep their step, as before.",
+      "Rounding noise no longer reaches the device. Tests go through whole ranges step by step, and Midea still sends the right value.",
+    ],
+    showcase: {
+      before: [
+        { kind: "cmd", text: "0 to 22000 Wh in steps of 1000, shown in kWh" },
+        { kind: "err", text: "0 to 22 kWh, still in steps of 1000" },
+        { kind: "err", text: "the slider only offers 0" },
+      ],
+      after: [
+        { kind: "cmd", text: "0 to 22000 Wh in steps of 1000, shown in kWh" },
+        { kind: "ok", text: "0 to 22 kWh in steps of 1" },
+      ],
+    },
+  },
+  {
     project: "tidb",
     number: 75655,
     title: "dumpformat, lightning: fix rows lost after an empty Parquet row group",
