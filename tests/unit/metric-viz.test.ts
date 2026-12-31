@@ -7,7 +7,7 @@ const metric = (slug: string, value: string) => projects.find((p) => p.slug === 
 describe("metric figures", () => {
   it("draw the published metrics as the right kind of figure", () => {
     expect(vizFor(metric("smartshelfkart", "76%"))).toEqual({ kind: "meter", pct: 76 });
-    expect(vizFor(metric("smartshelfkart", "800+"))).toEqual({ kind: "none" });
+    expect(vizFor(metric("smartshelfkart", "11,000+"))).toEqual({ kind: "none" });
     expect(vizFor(metric("self-healing-cache", "2 of 3"))).toEqual({ kind: "part", n: 2, of: 3 });
     expect(vizFor(metric("self-healing-cache", "150"))).toEqual({ kind: "none" });
     expect(vizFor(metric("elepeia", "68×"))).toEqual({ kind: "ratio", factor: 68 });

@@ -33,9 +33,9 @@ export const smartShelfKart: Project = {
   ],
   metrics: [
     { value: "51", label: "business modules, from purchasing to financial reporting" },
-    { value: "800+", label: "automated tests across client, assistant and reporting" },
+    { value: "11,000+", label: "automated tests across client, assistant and reporting" },
     { value: "76%", label: "of benchmark questions answered with no model call" },
-    { value: "980", label: "lines of security rules guarding 45 tenant-scoped collections" },
+    { value: "3,100+", label: "lines of security rules guarding 48 tenant-scoped collections" },
   ],
   decisions: [
     {
@@ -56,8 +56,8 @@ export const smartShelfKart: Project = {
     },
   ],
   evidence: [
-    "816 tests: 781 client, 35 reporting (run on H2 and real PostgreSQL), plus 19 assistant test files.",
-    "A 21-case golden set grades the agent offline with zero tokens; CI requires every case to pass and at least 70% to be answered deterministically.",
+    "Over 11,000 tests: about 10,400 client, 1,399 assistant and 45 reporting, with the reporting ones run on H2 and real PostgreSQL.",
+    "An offline exam of over a thousand short talks in Hindi, Hinglish and English grades the assistant; CI fails below 99 in 100.",
     "OpenAPI 3.1 contract and a generated typed client, both diff-checked in CI.",
     "A 22-page architecture reference covering the data model, authorization and the assistant end to end.",
   ],

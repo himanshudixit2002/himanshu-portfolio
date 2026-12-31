@@ -28,8 +28,8 @@ const RESUME_PROJECTS: { slug: string; points: string[] }[] = [
   {
     slug: "smartshelfkart",
     points: [
-      "Multi-tenant inventory platform on web and Google Play: 51 business modules, 800+ automated tests, a 7-job CI pipeline.",
-      "Assistant answers 76% of benchmark questions with no model call by routing a LangGraph agent through a deterministic fact layer; an offline eval harness gates CI on correctness and cost.",
+      "Multi-tenant inventory platform on web and Google Play: 11,000+ automated tests, checked in CI on every change.",
+      "Assistant in Hindi, Hinglish and English: a small model only reads the sentence, and code works out every figure; an offline exam of over a thousand short talks gates CI at 99%.",
       "Reporting moved to a Spring Boot read model on PostgreSQL with integer minor units; 117 permission keys re-enforced in every service that bypasses Firestore's rules.",
     ],
   },

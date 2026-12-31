@@ -127,12 +127,17 @@ export const sources: SourceNote[] = [
 
   // ── SmartShelfKart ──────────────────────────────────────────────────────
   {
-    claim: "SmartShelfKart architecture, request order, 980-line rules, CI eval gate",
+    claim: "SmartShelfKart architecture and request order",
     source: "~/Desktop/stock_management README.md, BACKEND_ARCHITECTURE.md, rag_backend/main.py, graph.py, .github/workflows/ci.yml",
-    verified: "Read 2026-09-25. Code order: fact snapshot → answer cache → router → deterministic bank → agent. wc -l firestore.rules → 980.",
+    verified: "Read 2026-09-25. Code order: fact snapshot → answer cache → router → deterministic bank → agent.",
   },
   {
-    claim: "51 modules, 800+ tests (816), 76% deterministic, 45 collections, 117 permission keys",
+    claim: "SmartShelfKart 11,000+ tests (about 10,400 client, 1,399 assistant, 45 reporting), 3,100+ lines of rules, 48 collections, the assistant's exam and its 99% CI gate, a small model reads and code answers",
+    source: "stock_management at commit 5279993: test/, rag_backend/tests, reporting_service/src/test, firestore.rules, rag_backend/evals, README.md, .github/workflows/ci.yml",
+    verified: "2026-12-31: 10,484 client, 1,399 assistant and 45 reporting tests declared, counted in the code and not run here; wc -l firestore.rules → 3137; 48 named collections matched directly under a company; CI runs evals.exam --at-least 99, and the reporting tests on H2 and PostgreSQL.",
+  },
+  {
+    claim: "51 modules, 76% deterministic, 117 permission keys",
     source: `README.md badges and tables; ${R_FULL}; ${R_FE}`,
     verified: "Stated in the README and both current résumés; reproducible with run_evals.py and the documented test commands. Not re-run here.",
   },

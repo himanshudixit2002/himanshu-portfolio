@@ -31,7 +31,7 @@ export const systemLayers: SystemLayer[] = [
   {
     id: "rules",
     name: "Rules & data",
-    tech: "Cloud Firestore · 980 lines of rules",
+    tech: "Cloud Firestore · 3,100+ lines of rules",
     summary: "The system of record, and the main authorization boundary.",
     body: "Every collection lives under a company, so tenancy is part of the data's shape rather than a filter someone has to remember. The security rules decide what each member may read or change.",
   },
